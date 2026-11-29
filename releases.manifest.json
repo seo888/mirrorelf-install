@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.46",
+      "date": "2026-11-29",
+      "title": "后台弹窗壳统一与词库比对体验",
+      "notes": [
+        "业务弹窗统一 ModalShell：标题栏主机徽章、尺寸与滚动行为对齐；ConfirmAction 支持操作节点 hostId",
+        "词库比对：CommonDocs 式左右分栏、顶栏分段 Tab（已建站默认）、节点菜单跟明亮主题、路径选择进标题栏",
+        "官方 Prompt DIY 预设继续 include_str 打进二进制，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.45",
       "date": "2026-11-28",
       "title": "CMS/友链类型图标与后台列表体验",
