@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.50",
+      "date": "2026-11-30",
+      "title": "MCP 复制文案与节点地址修正",
+      "notes": [
+        "MCP 复制地址跟顶栏当前节点 baseUrl，不再误用浏览器所在主机 origin",
+        "一键复制合并为 mcp.json / Agent / Grok Bot；Grok 文案自行判定主管与节点，Bot 名用程序名，Connector 固定 MirrorElf",
+        "Agent 文案覆盖主流客户端字段差异；预览眼睛收入按钮内；官方 Prompt DIY 预设继续 include_str 打进二进制"
+      ]
+    },
+    {
       "version": "0.12.49",
       "date": "2026-11-30",
       "title": "MCP Streamable HTTP 与专用 Token",
