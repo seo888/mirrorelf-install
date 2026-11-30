@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.49",
+      "date": "2026-11-30",
+      "title": "MCP Streamable HTTP 与专用 Token",
+      "notes": [
+        "新增 /mcp Streamable HTTP（JSON-RPC；GET 405），会话 TTL/上限与 profile=site，便于 Cursor / Codex / Grok 远程连站",
+        "MCP 鉴权改为独立 mcp_token（不再用登录密码）；设置页独立 MCP 区块，一键复制 Cursor/Codex、Grok 节点 Bot 与主管配置",
+        "官方 Prompt DIY 预设继续 include_str 打进二进制，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.48",
       "date": "2026-11-30",
       "title": "词库比对编辑器与域名指向探测修复",
