@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.47",
+      "date": "2026-11-30",
+      "title": "词库比对头栏与域名可注册入口",
+      "notes": [
+        "词库比对：节点选择进标题行、词库文件选择进编辑器 meta、关键词/核心词可切换，并附功能说明",
+        "站点列表：DNS 未解析提示跟在域名后；可注册显示绿色并提供「立即注册」弹窗（不跳转域名解析）",
+        "站长平台批量操作弹窗：修复关闭按钮与固定高度；注册流程抽成 DomainRegisterModal 复用",
+        "官方 Prompt DIY 预设继续 include_str 打进二进制，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.46",
       "date": "2026-11-29",
       "title": "后台弹窗壳统一与词库比对体验",
