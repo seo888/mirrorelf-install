@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.51",
+      "date": "2026-12-02",
+      "title": "SEO 情报站长工具与提示词预设",
+      "notes": [
+        "Agent/MCP 接入 SEO 情报与站长平台：Bing/Yandex 状态、站点、表现、sitemap、绑定，以及收录/排名/外链/足迹等工具",
+        "SEO 情报：收录表去掉重复的首位 URL；谷歌 goto/url 跳转链在各 URL 列收成 https://google.com/goto?url=...；跨子页跳转同步侧栏高亮",
+        "域名可注册探测：到期时间后增加发现时间（来源搜索结果最近一次）；筛选为可注册时隐藏到期时间",
+        "当前提示词 DIY 全部模板（含自定义与 frontend-design Skill）include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.50",
       "date": "2026-11-30",
       "title": "MCP 复制文案与节点地址修正",
