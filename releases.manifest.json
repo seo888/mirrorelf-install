@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.52",
+      "date": "2026-12-03",
+      "title": "访问建站维护占位页、静态站 Agent 化与 TDK 预设",
+      "notes": [
+        "访问建站优化：静态站改走 Agent 任务建站并移除模板目录；新站 AI/TDK 任务完成前统一展示 503 维护更新占位页（含 Retry-After 与 noindex）",
+        "站点缓存与并发保护：单页站配置保存保留正文缓存并记录清理原因；访问建站加同域单飞锁；编辑保存支持乐观并发校验；AI 生成记录由服务端派发",
+        "设置与工作台：TDK/目标站文档占位符统一带 doc/ 并兼容裸文件名与留空默认；主/泛站标题模板新增 3 套标签预设一键覆写；侧栏与顶栏「Agent 任务」和「AI 任务」互换位置",
+        "修复词库分析刷新报 root_domain.trim 异常与工具栏按钮标签错位；当前提示词 DIY 全部模板（含 website-create 自定义与特别版）include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.51",
       "date": "2026-12-02",
       "title": "SEO 情报站长工具与提示词预设",
