@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.53",
+      "date": "2026-12-03",
+      "title": "建站误判修复与 MCP 全量工具",
+      "notes": [
+        "建站工单：DNS 解析或 Cloudflare 转入已成功、随后又回建站/审计时，不再被阶段回退误判为工作流未完成",
+        "失败工单点重试或跟帖续跑时，压缩超长历史工具上下文，避免 2～3MB 时间线撑爆模型请求；跟帖允许 failed 状态",
+        "移除 MCP profile=site 白名单，/mcp 始终暴露后台 Agent 全量工具（含 cloudflare_dns_*）",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.52",
       "date": "2026-12-03",
       "title": "访问建站维护占位页、静态站 Agent 化与 TDK 预设",
