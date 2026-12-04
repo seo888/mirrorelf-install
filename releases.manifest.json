@@ -3,6 +3,19 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.54",
+      "date": "2026-12-04",
+      "title": "静态站 canonical 与路径规范、域名批量解析修复",
+      "notes": [
+        "域名解析「清空并解析」报「请先在设置中配置 outbound_ips」：补挂 GET /_api_/outbound_ips/getone 路由；配置与网卡均无公网 IP 时向服务器出口探测公网 IPv4，不再要求先配置出口 IP",
+        "批量操作所选站点、批量设置所选站点弹窗：内容区撑满弹窗并内部滚动，不再被裁切",
+        "静态站路径统一无末尾斜杠：栏目、导航、面包屑、JSON-LD、sitemap 与 site-content.json 的栏目 path 均写 /news（与程序 301 规则一致）",
+        "静态站审计新增：canonical 缺失或与本页地址不一致、站内链接带末尾斜杠为 error；缺 Open Graph、文章 JSON-LD 缺 image、全站 alt 高度重复为 warn",
+        "静态站与单页落地页提示词同步补充：canonical、Open Graph、文章 image、alt、对比度、合规页与口径一致、图片尺寸与懒加载；DIY 路径规则改为无末尾斜杠",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.53",
       "date": "2026-12-03",
       "title": "建站误判修复与 MCP 全量工具",
