@@ -11,15 +11,177 @@
 
 ## 目录
 
+- [给 AI Agent：无人值守安装（优先阅读）](#给-ai-agent无人值守安装优先阅读)
 - [产品简介](#产品简介)
 - [核心功能](#核心功能)
 - [管理后台](#管理后台)
 - [技术栈](#技术栈)
-- [快速安装](#快速安装)
+- [快速安装（人类）](#快速安装人类)
 - [安装完成后](#安装完成后)
 - [运维](#运维)
 - [仓库文件](#仓库文件)
-- [新机安装保姆级教程](#新机安装保姆级教程)
+- [可选：面板 / WAF（需人工或专用工具）](#可选面板--waf需人工或专用工具)
+- [版本清单同步（开发者）](#版本清单同步开发者)
+
+---
+
+## 给 AI Agent：无人值守安装（优先阅读）
+
+本节是**可执行剧本**。Agent 拿到本文后应**只走非交互路径**：预先导出全部环境变量，禁止 `read`/`less`/面板菜单等人机步骤。成功标准见文末；未达成前不得向用户声称「已装好」。
+
+### 0. 约束与假设
+
+| 项 | 要求 |
+|----|------|
+| 系统 | Linux（Debian / Ubuntu / CentOS / RHEL 系均可）；`amd64`/`x86_64` 优先 |
+| 权限 | root，或当前用户可无密码 `sudo` |
+| 网络 | 能访问 Docker Hub（`seo888/mirrorelf`）与 `raw.githubusercontent.com` |
+| 端口 | 宿主机 **16888** 空闲；Postgres 默认映到本机 `127.0.0.1:5432`（占用则脚本改 `15432`） |
+| 范围 | **仅安装 MirrorElf + Postgres（+ 可选 Watchtower）**；kejilion / 1Panel / 雷池等**默认跳过**（见文末可选节） |
+| 交互 | **禁止**等待 `安装目录 [...]`、`是否安装 Watchtower` 等提示；一律用环境变量 |
+
+### 1. 非交互契约（必设环境变量）
+
+```bash
+export MIRRORELF_INSTALL_DIR=/www/mirrorelf          # 安装根目录；必须预设，避免询问
+export MIRRORELF_INSTALL_WATCHTOWER=1                # 1=装 Watchtower；0=不装
+# export MIRRORELF_IMAGE=seo888/mirrorelf:0.12.55    # 可选：钉死版本；默认 :latest
+# export MIRRORELF_SKIP_WATCHTOWER=1                 # 兼容写法，等价于不装 Watchtower
+```
+
+| 变量 | 作用 |
+|------|------|
+| `MIRRORELF_INSTALL_DIR` | 安装目录；**已设置则不再询问** |
+| `MIRRORELF_INSTALL_WATCHTOWER` | `1` / `0`；**已设置则不再询问** |
+| `MIRRORELF_SKIP_WATCHTOWER=1` | 不装 Watchtower（兼容旧写法） |
+| `MIRRORELF_IMAGE` | 应用镜像，默认 `seo888/mirrorelf:latest` |
+
+stdin 不是 TTY 时（`curl \| bash`），即使漏设上述变量，脚本也会用默认目录 `/www/mirrorelf` 并默认安装 Watchtower；**Agent 仍应显式导出**，避免半交互 shell 卡住。
+
+### 2. 一键剧本（复制整段执行）
+
+在目标机 **root / sudo** shell 中按顺序执行。任一步非零退出码 → 停止并据日志排查，不要跳过校验。
+
+```bash
+set -euo pipefail
+
+# --- 配置（按需改目录/镜像；其余勿省略）---
+export MIRRORELF_INSTALL_DIR="${MIRRORELF_INSTALL_DIR:-/www/mirrorelf}"
+export MIRRORELF_INSTALL_WATCHTOWER="${MIRRORELF_INSTALL_WATCHTOWER:-1}"
+# export MIRRORELF_IMAGE=seo888/mirrorelf:latest
+
+need_sudo() { [ "$(id -u)" -eq 0 ] || command -v sudo >/dev/null; }
+run() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+
+# --- 2.1 基础工具 ---
+if command -v apt-get >/dev/null 2>&1; then
+  run apt-get update -y
+  run apt-get install -y curl ca-certificates
+elif command -v dnf >/dev/null 2>&1; then
+  run dnf install -y curl ca-certificates
+elif command -v yum >/dev/null 2>&1; then
+  run yum install -y curl ca-certificates
+fi
+
+# --- 2.2 Docker + Compose 插件（已装则跳过）---
+if ! command -v docker >/dev/null 2>&1; then
+  curl -fsSL https://get.docker.com | run sh
+fi
+run systemctl enable --now docker 2>/dev/null || true
+if ! docker compose version >/dev/null 2>&1; then
+  echo "ERROR: docker compose 插件不可用，请安装 Docker Compose v2 后重试" >&2
+  exit 1
+fi
+
+# --- 2.3 安装目录可写 ---
+run mkdir -p "$MIRRORELF_INSTALL_DIR"
+run chown "$(id -u):$(id -g)" "$MIRRORELF_INSTALL_DIR" 2>/dev/null || true
+
+# --- 2.4 非交互安装（幂等：已装机再跑会自愈 compose / 拉起服务）---
+curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+
+# --- 2.5 等待就绪并校验 ---
+APP_URL="http://127.0.0.1:16888/_/admin/"
+ok=0
+for i in $(seq 1 60); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$APP_URL" || true)
+  if [ "$code" = "200" ]; then ok=1; break; fi
+  sleep 2
+done
+if [ "$ok" != 1 ]; then
+  echo "ERROR: 管理后台未在约 120s 内返回 200：$APP_URL" >&2
+  (cd "$MIRRORELF_INSTALL_DIR" && docker compose -f compose.hub.yml --env-file env.hub ps -a) || true
+  (cd "$MIRRORELF_INSTALL_DIR" && docker compose -f compose.hub.yml --env-file env.hub logs --tail=80 app) || true
+  exit 1
+fi
+
+echo "OK: MirrorElf 已就绪"
+echo "  安装目录: $MIRRORELF_INSTALL_DIR"
+echo "  本机后台: $APP_URL"
+echo "  默认账号: admin / admin （生产环境必须改密）"
+```
+
+### 3. 成功标准（全部满足才算完成）
+
+在安装目录 `$MIRRORELF_INSTALL_DIR`（默认 `/www/mirrorelf`）下：
+
+1. `docker compose -f compose.hub.yml --env-file env.hub ps` 中 **`app` / `postgres` 为 running（或 healthy）**；若装了 Watchtower，profile 容器亦应运行。
+2. `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:16888/_/admin/` → **`200`**。
+3. 存在 `compose.hub.yml`、`env.hub`，以及 `config/` `data/` `website/` `pgdata/` 等数据目录；`data/.mirrorelf_install_schema` 已写入。
+4. 向用户回报：安装目录、本机/公网访问 URL（公网 IP 用 `curl -4 -s ifconfig.me` 或 `ip -4 route get 1.1.1.1` 取 `src`）、默认账号，并**明确提醒立即改密**。
+
+### 4. 失败自愈（Agent 可自动尝试）
+
+| 现象 | 动作 |
+|------|------|
+| `未找到 docker` / `docker compose` | 重跑 §2.2；确认 `systemctl is-active docker` |
+| `Permission denied` 写 `config/config.yml` | `cd "$MIRRORELF_INSTALL_DIR" && run chown -R 10001:10001 config log data doc templates prompt website _static && run chown -R 999:999 pgdata`，再 `docker compose -f compose.hub.yml --env-file env.hub up -d` |
+| 管理端「部署未对齐」 | 在同目录用相同环境变量**再跑一遍** `install.sh`（会备份 compose，不删业务数据） |
+| 16888 无响应 | `docker compose … logs --tail=100 app postgres`；确认无其它进程占用 `16888` |
+| 拉镜像失败 | 检查出站/代理；稍后重试 `… pull && … up -d` |
+| 宿主机 5432 冲突 | 确认 `env.hub` 中有 `MIRRORELF_PG_HOST_PORT=15432`（安装脚本通常会自动写入），再 `up -d` |
+
+权限修复若 uid 非 10001（极旧镜像）：
+
+```bash
+uid=$(docker run --rm --entrypoint id seo888/mirrorelf:latest mirrorelf | sed -n 's/uid=\([0-9]*\).*/\1/p')
+run chown -R "${uid}:${uid}" "$MIRRORELF_INSTALL_DIR"/{config,log,data,doc,templates,prompt,website,_static}
+```
+
+### 5. 明确不要做的事
+
+- 不要为完成「装 MirrorElf」去跑 kejilion / 1Panel / 雷池的交互菜单（除非用户**单独**要求）。
+- 不要用交互卸载；非交互卸载仅在用户明确要求时：
+
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
+```
+
+- 不要在未备份时删除 `pgdata/` / `website/` / `config/`。
+- 不要假设必须克隆本仓库；**`curl | bash` 安装脚本即可**（脚本内嵌 compose）。
+
+### 6. 常用运维命令（非交互）
+
+```bash
+cd /www/mirrorelf   # 或 $MIRRORELF_INSTALL_DIR
+
+# 状态
+docker compose -f compose.hub.yml --env-file env.hub ps
+
+# 后台启动
+docker compose -f compose.hub.yml --env-file env.hub up -d
+
+# 若启用了 Watchtower
+docker compose -f compose.hub.yml --env-file env.hub --profile watchtower up -d
+docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs --tail=50 watchtower
+
+# 停机（不删数据）
+docker compose -f compose.hub.yml --env-file env.hub down
+
+# Postgres 锁表打满时（列表 500 / out of shared memory）
+MIRRORELF_HOME=/www/mirrorelf bash <(curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/fix-pg-max-locks.sh)
+```
 
 ---
 
@@ -111,7 +273,9 @@
 
 ---
 
-## 快速安装
+## 快速安装（人类）
+
+> Agent 请用上方 [无人值守安装](#给-ai-agent无人值守安装优先阅读)。本节给人看。
 
 ### 前置条件
 
@@ -123,26 +287,29 @@
 curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
 
-### 安装选项
+交互时会询问安装目录与是否装 Watchtower：**直接回车** → 目录 `/www/mirrorelf`、安装 Watchtower。
 
-**建议先查看脚本再执行：**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh -o install.sh
-less install.sh
-bash install.sh
-```
-
-**指定镜像版本：**
+### 推荐：非交互（与 Agent 相同）
 
 ```bash
-MIRRORELF_IMAGE=seo888/mirrorelf:0.9.85 \
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
 
-**自定义安装目录（非交互）：** `MIRRORELF_INSTALL_DIR=/opt/mirrorelf bash install.sh`
+**钉死镜像版本：**
 
-安装时会提示安装目录，**直接回车** 默认为 `/www/mirrorelf`（`compose.hub.yml`、`env.hub` 写在该目录）。
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
+MIRRORELF_IMAGE=seo888/mirrorelf:0.12.55 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+```
+
+**先下载再执行：**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh -o install.sh
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install.sh
+```
 
 ### 数据目录
 
@@ -155,12 +322,12 @@ MIRRORELF_IMAGE=seo888/mirrorelf:0.9.85 \
 | `data/` | 业务数据（蜘蛛计数、备份 staging 等） |
 | `doc/` | 词库与 `target.txt` 等，可直接编辑 |
 | `templates/` | 网站 HTML 模板（`templates/web/`） |
-| `prompt/` | AI 提示词模板（page-replace、tdk-rules 等） |
-| `website/` | 静态站点文件（`website/{root}/{full}/`）；**必须挂载**，否则 Watchtower 换镜像会清空 |
+| `prompt/` | AI 提示词模板 |
+| `website/` | 静态站点文件；**必须挂载**，否则 Watchtower 换镜像会清空 |
 | `pgdata/` | PostgreSQL 数据库文件 |
 | `_static/` | 用户自写静态资源（`js/`、`images/` 等） |
 
-> 管理后台若提示「部署未对齐」，说明 compose / install 落后于当前镜像（常见于未挂载 `website/`）。在安装目录**重跑一次** `install.sh` 即可自愈（会备份 compose，不删业务数据）；脚本会写入 `data/.mirrorelf_install_schema`。  
+> 管理后台若提示「部署未对齐」，在安装目录用相同环境变量**重跑一次** `install.sh` 即可自愈（会备份 compose，不删业务数据）；脚本会写入 `data/.mirrorelf_install_schema`。  
 > 管理后台 `/_/admin` 由镜像 entrypoint 同步，**不会被覆盖**。  
 > 应用目录属主为 **uid 10001**（`install.sh` 会自动 `chown`）。
 
@@ -197,20 +364,13 @@ sudo chown -R "${uid}:${uid}" config log data doc templates prompt website _stat
 
 > **生产环境请立即修改默认密码。**
 
+若使用 Nginx / 雷池等对外暴露：回源 **`http://127.0.0.1:16888`**（app 为 host 网络）。不要在无访问控制时把 `16888` 裸露公网。
+
 ---
 
 ## 运维
 
 ### Watchtower 自动更新
-
-安装时会询问是否安装 Watchtower；**直接回车**或输入 `Y` 为默认安装（约每 10 分钟检查 Hub）。
-
-`compose.hub.yml` 已配置：
-
-- `app` / `postgres`：`restart: unless-stopped`（进程崩了 Docker 会拉起）
-- Watchtower：`INCLUDE_STOPPED` + `REVIVE_STOPPED`（启动即 panic 导致容器 `Exited` 时，仍监控并在 Hub 有新镜像时重建拉起）
-
-已装机若还是旧 compose，重新跑一次 `install.sh`（或手动把上述项写进 `compose.hub.yml` 后 `docker compose … up -d`）即可补齐。
 
 | 环境变量 | 说明 |
 |----------|------|
@@ -218,42 +378,41 @@ sudo chown -R "${uid}:${uid}" config log data doc templates prompt website _stat
 | `MIRRORELF_INSTALL_WATCHTOWER=0` | 非交互：不安装 |
 | `MIRRORELF_SKIP_WATCHTOWER=1` | 兼容写法，表示不装 |
 
-查看 Watchtower 日志：
+`compose.hub.yml` 已配置：
+
+- `app` / `postgres`：`restart: unless-stopped`
+- Watchtower：`INCLUDE_STOPPED` + `REVIVE_STOPPED`（启动即 panic 成 `Exited` 时，Hub 有新镜像仍会重建拉起）
+
+已装机若还是旧 compose，用相同环境变量再跑一次 `install.sh` 即可补齐。
 
 ```bash
-cd /www/mirrorelf   # 或你的安装目录
+cd /www/mirrorelf
 docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
 ```
 
-### 手动安装
+### 从 Git 安装
 
 ```bash
 git clone https://github.com/seo888/mirrorelf-install.git
 cd mirrorelf-install
-cp env.hub.example env.hub
-bash install.sh
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install.sh
 ```
 
 ### 完全卸载
 
-停止容器、**删除数据卷**（含数据库），并可删除安装目录与镜像。交互默认均为 **回车确认（Y）**。
+```bash
+# 非交互（须能唯一确定目录）
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
+```
+
+交互卸载：
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
 ```
 
-- `curl | bash` 会通过 `/dev/tty` 交互；若仅有一处 `compose.hub.yml` 也会自动选用
-- 若 shell 里曾设置过错误的 `MIRRORELF_INSTALL_DIR`，脚本会提示并改由您选择
-- 若安装时改过目录，卸载时请输入**实际路径**（勿盲目回车默认 `/www/mirrorelf`）
-
-非交互卸载（须能唯一确定目录）：
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
-```
-
-> 卸载后请自行在 Nginx、雷池等网关中删除指向本机 `16888` 的回源配置。
+> 卸载后请自行删除 Nginx / WAF 上指向本机 `16888` 的回源。
 
 ---
 
@@ -261,157 +420,55 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
 
 | 文件 | 说明 |
 |------|------|
-| `install.sh` | 一键安装脚本 |
+| `install.sh` | 一键安装脚本（内嵌 compose） |
 | `uninstall.sh` | 完全卸载脚本 |
 | `compose.hub.yml` | 应用 + Postgres（可选 Watchtower profile） |
 | `env.hub.example` | 镜像名示例 `MIRRORELF_IMAGE` |
+| `releases.manifest.json` | 版本说明（供实例拉取历史） |
+| `fix-pg-max-locks.sh` | 提高 Postgres lock 上限 |
 
-- 本仓库不包含 MirrorElf 业务源码；源码为私有维护
-- 修改 `compose.hub.yml` 端口/卷时，若维护 fork，请同步 `install.sh` 内嵌 compose 段落
+- 本仓库不包含 MirrorElf 业务源码  
+- 修改 `compose.hub.yml` 端口/卷时，请同步 `install.sh` 内嵌 compose 段落  
 
 ---
 
-## 新机安装保姆级教程
+## 可选：面板 / WAF（需人工或专用工具）
 
-> 适用于**从零部署**的新服务器：kejilion 面板 → Docker → 可选 1Panel → MirrorElf → 雷池 WAF。  
-> 若服务器已有 Docker，请直接使用上方 [快速安装](#快速安装)。
+> **安装 MirrorElf 本身不需要本节。** Agent 默认跳过。仅当用户明确要求「装面板 / 雷池」时再处理；多数步骤依赖交互式菜单，无法用本文保证无人值守。
 
-### 1. 安装基础工具
-
-**Debian / Ubuntu**
+### 基础工具
 
 ```bash
+# Debian / Ubuntu
 apt update -y && apt install -y curl vim jq tar
-```
 
-**CentOS**
-
-```bash
+# CentOS / RHEL 系
 yum update -y && yum install -y curl vim jq tar
 ```
 
-### 2. 安装 kejilion 管理脚本
+### kejilion / 1Panel / 雷池
+
+- kejilion：`curl -sS -O https://kejilion.pro/kejilion.sh && chmod +x kejilion.sh && ./kejilion.sh`，之后在交互面板装 Docker / 1Panel / 雷池  
+- 雷池回源示例：上游 `http://127.0.0.1:16888`，域名按业务配置；XSS 等策略按运维要求调整  
+- 雷池升级：`bash -c "$(curl -fsSLk https://waf-ce.chaitin.cn/release/latest/manager.sh)"`  
+
+### Docker 数据目录迁到 `/www/docker`（可选）
 
 ```bash
-curl -sS -O https://kejilion.pro/kejilion.sh && chmod +x kejilion.sh && ./kejilion.sh
-```
-
-安装完成后，输入 `k` 进入面板。
-
-### 3. 安装 Docker
-
-`k` → **6. Docker 管理 ▶** → **1. 安装更新 Docker 环境 ★**
-
-### 4. 安装 1Panel（可选）
-
-`k` → **11. 面板工具 ▶** → **3. 1Panel 新一代管理面板**（一路回车）
-
-### 5. 安装 MirrorElf
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-### 6. 配置雷池 WAF
-
-`k` → **11. 面板工具 ▶** → **19. 雷池 WAF 防火墙面板**
-
-| 事项 | 说明 |
-|------|------|
-| 安装路径 | 手动指定为 `/www/safeline` |
-| XSS 检测 | 攻击防护中改为**仅观察** |
-| 管理地址 | `https://<你的主 IP>:9443`（安装后重置密码） |
-
-**添加防护应用：**
-
-| 字段 | 值 |
-|------|-----|
-| 域名 | `*` |
-| 端口 | 删除 443 |
-| 上游服务器 | `http://127.0.0.1:16888` |
-| 备注 | 全站 |
-
-<details>
-<summary><strong>雷池升级与 Python 依赖</strong></summary>
-
-升级雷池：
-
-```bash
-bash -c "$(curl -fsSLk https://waf-ce.chaitin.cn/release/latest/manager.sh)"
-```
-
-安装 Python 3：
-
-```bash
-apt update && apt install -y python3 python3-pip
-```
-
-</details>
-
-### 7. 登录后台
-
-访问 `http://<你的主 IP>/_/admin`
-
-| | |
-|---|---|
-| 账号 | `admin` |
-| 密码 | `admin`（请尽快在后台修改） |
-
-### 8. Docker 数据目录迁移（可选）
-
-将 Docker 数据根目录迁到 `/www/docker`：
-
-**CentOS**
-
-```bash
-mkdir -p /www/docker && systemctl stop docker && echo '{"data-root": "/www/docker"}' > /etc/docker/daemon.json && (command -v apt >/dev/null && apt install -y rsync || command -v yum >/dev/null && yum install -y rsync) && rsync -aP /var/lib/docker/ /www/docker/ && systemctl start docker
-```
-
-**Debian**
-
-```bash
-mkdir -p /www/docker && systemctl stop docker && echo '{"data-root": "/www/docker"}' > /etc/docker/daemon.json && apt update && apt install -y rsync && rsync -aP /var/lib/docker/ /www/docker/ && systemctl start docker
-```
-
-迁移完成后启动 MirrorElf：
-
-```bash
-cd /www/mirrorelf && docker compose up -d
-```
-
-### 9. 常用命令
-
-**换程序**（先在旧程序上备份数据）
-
-```bash
-cd /www/MirrorElf-R && docker compose down && mkdir -p /www && curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-**更新程序**（程序会自动更新到最新版本）
-
-**停止**
-
-```bash
-docker compose --env-file env.hub -f compose.hub.yml down
-```
-
-**开始（前台模式-用于调试）**
-
-```bash
-docker compose --env-file env.hub -f compose.hub.yml up
-```
-
-**开始（后台模式-正常启动）**
-
-```bash
-cd /www/mirrorelf && docker compose --env-file env.hub -f compose.hub.yml up -d
+mkdir -p /www/docker
+systemctl stop docker
+printf '%s\n' '{"data-root": "/www/docker"}' > /etc/docker/daemon.json
+command -v apt >/dev/null && apt install -y rsync || yum install -y rsync
+rsync -aP /var/lib/docker/ /www/docker/
+systemctl start docker
+cd /www/mirrorelf && docker compose -f compose.hub.yml --env-file env.hub up -d
 ```
 
 ---
 
 ## 版本清单同步（开发者）
 
-> 本节供 MirrorElf 源码仓维护者使用。
+> 供 MirrorElf 源码仓维护者使用。
 
 发版时将 `releases.manifest.json` 推送到 [seo888/mirrorelf-install](https://github.com/seo888/mirrorelf-install) 仓库根目录，供已部署实例通过 `remote_manifest_url` 拉取完整版本历史。
 
@@ -438,7 +495,7 @@ cp config/releases.manifest.json scripts/mirrorelf-install/releases.manifest.jso
 
 # mirrorelf-install 克隆目录
 cp /path/to/MirrorElf/scripts/mirrorelf-install/releases.manifest.json ./releases.manifest.json
-git add releases.manifest.json && git commit -m "chore: sync releases manifest 0.9.56" && git push
+git add releases.manifest.json && git commit -m "chore: sync releases manifest 0.12.55" && git push
 ```
 
 远程 URL：`https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json`

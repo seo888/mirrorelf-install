@@ -11,6 +11,7 @@
 
 ## Contents
 
+- [For AI agents: unattended install](#for-ai-agents-unattended-install)
 - [Introduction](#introduction)
 - [Features](#features)
 - [Admin console](#admin-console)
@@ -19,6 +20,57 @@
 - [After install](#after-install)
 - [Operations](#operations)
 - [Files in this repo](#files-in-this-repo)
+
+---
+
+## For AI agents: unattended install
+
+Execute **only** the non-interactive path. Never wait for prompts (`install dir`, Watchtower Y/n, panel menus).
+
+### Required env
+
+```bash
+export MIRRORELF_INSTALL_DIR=/www/mirrorelf
+export MIRRORELF_INSTALL_WATCHTOWER=1
+# optional: export MIRRORELF_IMAGE=seo888/mirrorelf:0.12.55
+```
+
+### Playbook
+
+```bash
+set -euo pipefail
+export MIRRORELF_INSTALL_DIR="${MIRRORELF_INSTALL_DIR:-/www/mirrorelf}"
+export MIRRORELF_INSTALL_WATCHTOWER="${MIRRORELF_INSTALL_WATCHTOWER:-1}"
+run() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+
+if command -v apt-get >/dev/null 2>&1; then
+  run apt-get update -y && run apt-get install -y curl ca-certificates
+elif command -v dnf >/dev/null 2>&1; then
+  run dnf install -y curl ca-certificates
+elif command -v yum >/dev/null 2>&1; then
+  run yum install -y curl ca-certificates
+fi
+
+if ! command -v docker >/dev/null 2>&1; then
+  curl -fsSL https://get.docker.com | run sh
+fi
+run systemctl enable --now docker 2>/dev/null || true
+docker compose version >/dev/null
+
+run mkdir -p "$MIRRORELF_INSTALL_DIR"
+curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+
+ok=0
+for i in $(seq 1 60); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:16888/_/admin/ || true)
+  [ "$code" = "200" ] && ok=1 && break
+  sleep 2
+done
+[ "$ok" = 1 ] || { echo "admin UI not ready"; exit 1; }
+echo "OK: admin http://127.0.0.1:16888/_/admin/ (admin/admin — change password)"
+```
+
+**Success:** `app`+`postgres` running; admin returns **200**; report install dir + URL; remind password change. Skip kejilion / 1Panel / SafeLine unless the user explicitly asks. Full Chinese playbook (self-heal matrix, chown, PG locks): see [README.md](README.md).
 
 ---
 
@@ -112,6 +164,8 @@ Open `http://<host>:16888/_/admin/` (hash routing; zh/en UI, light/dark theme)
 
 ## Quick install
 
+> Agents: use [unattended install](#for-ai-agents-unattended-install) above.
+
 ### Requirements
 
 [Docker Engine](https://docs.docker.com/engine/install/) and the **Docker Compose v2** plugin.
@@ -122,26 +176,22 @@ Open `http://<host>:16888/_/admin/` (hash routing; zh/en UI, light/dark theme)
 curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
 
-### Install options
+Interactive prompts: install dir and Watchtower — **Enter** → `/www/mirrorelf` + Watchtower on.
 
-**Review the script first (recommended):**
+### Non-interactive (same as agent)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh -o install.sh
-less install.sh
-bash install.sh
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
 
 **Pin an image tag:**
 
 ```bash
-MIRRORELF_IMAGE=seo888/mirrorelf:0.9.85 \
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
+MIRRORELF_IMAGE=seo888/mirrorelf:0.12.55 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
-
-**Custom install dir (non-interactive):** `MIRRORELF_INSTALL_DIR=/opt/mirrorelf bash install.sh`
-
-On install you will be prompted for a directory; press **Enter** for default `/www/mirrorelf`.
 
 ### Data directories
 
