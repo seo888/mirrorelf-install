@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.56",
+      "date": "2026-12-09",
+      "title": "表格导入改服务端处理与非法 Host 防崩溃",
+      "notes": [
+        "备份还原「导入表格 xlsx」：改为上传后由服务端解析并批量建站/更新（POST /_api_/data/import-table），支持跳过或覆盖；进度走备份同款 SSE（按行推进）",
+        "访问中间件：TLD 解析失败或畸形 Host 不再因 HashMap 缺键 panic，改为安全拒请求；Host 头正确解析 [IPv6]:port",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.55",
       "date": "2026-12-08",
       "title": "域名 DNS 全量列表与备份表格导入还原",
