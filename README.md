@@ -5,183 +5,24 @@
 > 本仓库**仅含**安装脚本与 Compose，**不含**业务源码。  
 > 程序以 Docker Hub 镜像 [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf) 分发。
 
-[中文](README.md) · [English](README-en.md)
+[中文](README.md) · [English](README-en.md) · [AI Agent 安装](README-Agent.md)
+
+> **AI Agent**：请只读 [README-Agent.md](README-Agent.md)，不要用本文做无人值守安装。
 
 ---
 
 ## 目录
 
-- [给 AI Agent：无人值守安装（优先阅读）](#给-ai-agent无人值守安装优先阅读)
 - [产品简介](#产品简介)
 - [核心功能](#核心功能)
 - [管理后台](#管理后台)
 - [技术栈](#技术栈)
-- [快速安装（人类）](#快速安装人类)
+- [快速安装](#快速安装)
 - [安装完成后](#安装完成后)
 - [运维](#运维)
 - [仓库文件](#仓库文件)
 - [可选：面板 / WAF（需人工或专用工具）](#可选面板--waf需人工或专用工具)
 - [版本清单同步（开发者）](#版本清单同步开发者)
-
----
-
-## 给 AI Agent：无人值守安装（优先阅读）
-
-本节是**可执行剧本**。Agent 拿到本文后应**只走非交互路径**：预先导出全部环境变量，禁止 `read`/`less`/面板菜单等人机步骤。成功标准见文末；未达成前不得向用户声称「已装好」。
-
-### 0. 约束与假设
-
-| 项 | 要求 |
-|----|------|
-| 系统 | Linux（Debian / Ubuntu / CentOS / RHEL 系均可）；`amd64`/`x86_64` 优先 |
-| 权限 | root，或当前用户可无密码 `sudo` |
-| 网络 | 能访问 Docker Hub（`seo888/mirrorelf`）与 `raw.githubusercontent.com` |
-| 端口 | 宿主机 **16888** 空闲；Postgres 默认映到本机 `127.0.0.1:5432`（占用则脚本改 `15432`） |
-| 范围 | **仅安装 MirrorElf + Postgres（+ 可选 Watchtower）**；kejilion / 1Panel / 雷池等**默认跳过**（见文末可选节） |
-| 交互 | **禁止**等待 `安装目录 [...]`、`是否安装 Watchtower` 等提示；一律用环境变量 |
-
-### 1. 非交互契约（必设环境变量）
-
-```bash
-export MIRRORELF_INSTALL_DIR=/www/mirrorelf          # 安装根目录；必须预设，避免询问
-export MIRRORELF_INSTALL_WATCHTOWER=1                # 1=装 Watchtower；0=不装
-# export MIRRORELF_IMAGE=seo888/mirrorelf:0.12.55    # 可选：钉死版本；默认 :latest
-# export MIRRORELF_SKIP_WATCHTOWER=1                 # 兼容写法，等价于不装 Watchtower
-```
-
-| 变量 | 作用 |
-|------|------|
-| `MIRRORELF_INSTALL_DIR` | 安装目录；**已设置则不再询问** |
-| `MIRRORELF_INSTALL_WATCHTOWER` | `1` / `0`；**已设置则不再询问** |
-| `MIRRORELF_SKIP_WATCHTOWER=1` | 不装 Watchtower（兼容旧写法） |
-| `MIRRORELF_IMAGE` | 应用镜像，默认 `seo888/mirrorelf:latest` |
-
-stdin 不是 TTY 时（`curl \| bash`），即使漏设上述变量，脚本也会用默认目录 `/www/mirrorelf` 并默认安装 Watchtower；**Agent 仍应显式导出**，避免半交互 shell 卡住。
-
-### 2. 一键剧本（复制整段执行）
-
-在目标机 **root / sudo** shell 中按顺序执行。任一步非零退出码 → 停止并据日志排查，不要跳过校验。
-
-```bash
-set -euo pipefail
-
-# --- 配置（按需改目录/镜像；其余勿省略）---
-export MIRRORELF_INSTALL_DIR="${MIRRORELF_INSTALL_DIR:-/www/mirrorelf}"
-export MIRRORELF_INSTALL_WATCHTOWER="${MIRRORELF_INSTALL_WATCHTOWER:-1}"
-# export MIRRORELF_IMAGE=seo888/mirrorelf:latest
-
-need_sudo() { [ "$(id -u)" -eq 0 ] || command -v sudo >/dev/null; }
-run() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
-
-# --- 2.1 基础工具 ---
-if command -v apt-get >/dev/null 2>&1; then
-  run apt-get update -y
-  run apt-get install -y curl ca-certificates
-elif command -v dnf >/dev/null 2>&1; then
-  run dnf install -y curl ca-certificates
-elif command -v yum >/dev/null 2>&1; then
-  run yum install -y curl ca-certificates
-fi
-
-# --- 2.2 Docker + Compose 插件（已装则跳过）---
-if ! command -v docker >/dev/null 2>&1; then
-  curl -fsSL https://get.docker.com | run sh
-fi
-run systemctl enable --now docker 2>/dev/null || true
-if ! docker compose version >/dev/null 2>&1; then
-  echo "ERROR: docker compose 插件不可用，请安装 Docker Compose v2 后重试" >&2
-  exit 1
-fi
-
-# --- 2.3 安装目录可写 ---
-run mkdir -p "$MIRRORELF_INSTALL_DIR"
-run chown "$(id -u):$(id -g)" "$MIRRORELF_INSTALL_DIR" 2>/dev/null || true
-
-# --- 2.4 非交互安装（幂等：已装机再跑会自愈 compose / 拉起服务）---
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-
-# --- 2.5 等待就绪并校验 ---
-APP_URL="http://127.0.0.1:16888/_/admin/"
-ok=0
-for i in $(seq 1 60); do
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$APP_URL" || true)
-  if [ "$code" = "200" ]; then ok=1; break; fi
-  sleep 2
-done
-if [ "$ok" != 1 ]; then
-  echo "ERROR: 管理后台未在约 120s 内返回 200：$APP_URL" >&2
-  (cd "$MIRRORELF_INSTALL_DIR" && docker compose -f compose.hub.yml --env-file env.hub ps -a) || true
-  (cd "$MIRRORELF_INSTALL_DIR" && docker compose -f compose.hub.yml --env-file env.hub logs --tail=80 app) || true
-  exit 1
-fi
-
-echo "OK: MirrorElf 已就绪"
-echo "  安装目录: $MIRRORELF_INSTALL_DIR"
-echo "  本机后台: $APP_URL"
-echo "  默认账号: admin / admin （生产环境必须改密）"
-```
-
-### 3. 成功标准（全部满足才算完成）
-
-在安装目录 `$MIRRORELF_INSTALL_DIR`（默认 `/www/mirrorelf`）下：
-
-1. `docker compose -f compose.hub.yml --env-file env.hub ps` 中 **`app` / `postgres` 为 running（或 healthy）**；若装了 Watchtower，profile 容器亦应运行。
-2. `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:16888/_/admin/` → **`200`**。
-3. 存在 `compose.hub.yml`、`env.hub`，以及 `config/` `data/` `website/` `pgdata/` 等数据目录；`data/.mirrorelf_install_schema` 已写入。
-4. 向用户回报：安装目录、本机/公网访问 URL（公网 IP 用 `curl -4 -s ifconfig.me` 或 `ip -4 route get 1.1.1.1` 取 `src`）、默认账号，并**明确提醒立即改密**。
-
-### 4. 失败自愈（Agent 可自动尝试）
-
-| 现象 | 动作 |
-|------|------|
-| `未找到 docker` / `docker compose` | 重跑 §2.2；确认 `systemctl is-active docker` |
-| `Permission denied` 写 `config/config.yml` | `cd "$MIRRORELF_INSTALL_DIR" && run chown -R 10001:10001 config log data doc templates prompt website _static && run chown -R 999:999 pgdata`，再 `docker compose -f compose.hub.yml --env-file env.hub up -d` |
-| 管理端「部署未对齐」 | 在同目录用相同环境变量**再跑一遍** `install.sh`（会备份 compose，不删业务数据） |
-| 16888 无响应 | `docker compose … logs --tail=100 app postgres`；确认无其它进程占用 `16888` |
-| 拉镜像失败 | 检查出站/代理；稍后重试 `… pull && … up -d` |
-| 宿主机 5432 冲突 | 确认 `env.hub` 中有 `MIRRORELF_PG_HOST_PORT=15432`（安装脚本通常会自动写入），再 `up -d` |
-
-权限修复若 uid 非 10001（极旧镜像）：
-
-```bash
-uid=$(docker run --rm --entrypoint id seo888/mirrorelf:latest mirrorelf | sed -n 's/uid=\([0-9]*\).*/\1/p')
-run chown -R "${uid}:${uid}" "$MIRRORELF_INSTALL_DIR"/{config,log,data,doc,templates,prompt,website,_static}
-```
-
-### 5. 明确不要做的事
-
-- 不要为完成「装 MirrorElf」去跑 kejilion / 1Panel / 雷池的交互菜单（除非用户**单独**要求）。
-- 不要用交互卸载；非交互卸载仅在用户明确要求时：
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
-```
-
-- 不要在未备份时删除 `pgdata/` / `website/` / `config/`。
-- 不要假设必须克隆本仓库；**`curl | bash` 安装脚本即可**（脚本内嵌 compose）。
-
-### 6. 常用运维命令（非交互）
-
-```bash
-cd /www/mirrorelf   # 或 $MIRRORELF_INSTALL_DIR
-
-# 状态
-docker compose -f compose.hub.yml --env-file env.hub ps
-
-# 后台启动
-docker compose -f compose.hub.yml --env-file env.hub up -d
-
-# 若启用了 Watchtower
-docker compose -f compose.hub.yml --env-file env.hub --profile watchtower up -d
-docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs --tail=50 watchtower
-
-# 停机（不删数据）
-docker compose -f compose.hub.yml --env-file env.hub down
-
-# Postgres 锁表打满时（列表 500 / out of shared memory）
-MIRRORELF_HOME=/www/mirrorelf bash <(curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/fix-pg-max-locks.sh)
-```
 
 ---
 
@@ -273,9 +114,9 @@ MIRRORELF_HOME=/www/mirrorelf bash <(curl -fsSL https://raw.githubusercontent.co
 
 ---
 
-## 快速安装（人类）
+## 快速安装
 
-> Agent 请用上方 [无人值守安装](#给-ai-agent无人值守安装优先阅读)。本节给人看。
+安装使用 Docker Hub 上的 **`seo888/mirrorelf:latest`**（由 Watchtower 跟进更新）。请勿特意安装历史版本标签。
 
 ### 前置条件
 
@@ -289,18 +130,10 @@ curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/insta
 
 交互时会询问安装目录与是否装 Watchtower：**直接回车** → 目录 `/www/mirrorelf`、安装 Watchtower。
 
-### 推荐：非交互（与 Agent 相同）
+### 非交互
 
 ```bash
 MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-**钉死镜像版本：**
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
-MIRRORELF_IMAGE=seo888/mirrorelf:0.12.55 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
 
@@ -423,7 +256,8 @@ curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/unins
 | `install.sh` | 一键安装脚本（内嵌 compose） |
 | `uninstall.sh` | 完全卸载脚本 |
 | `compose.hub.yml` | 应用 + Postgres（可选 Watchtower profile） |
-| `env.hub.example` | 镜像名示例 `MIRRORELF_IMAGE` |
+| `env.hub.example` | 环境变量示例 |
+| `README-Agent.md` | **AI Agent 专用**无人值守安装剧本 |
 | `releases.manifest.json` | 版本说明（供实例拉取历史） |
 | `fix-pg-max-locks.sh` | 提高 Postgres lock 上限 |
 
@@ -434,7 +268,7 @@ curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/unins
 
 ## 可选：面板 / WAF（需人工或专用工具）
 
-> **安装 MirrorElf 本身不需要本节。** Agent 默认跳过。仅当用户明确要求「装面板 / 雷池」时再处理；多数步骤依赖交互式菜单，无法用本文保证无人值守。
+> **安装 MirrorElf 本身不需要本节。** AI Agent 见 [README-Agent.md](README-Agent.md)，默认跳过面板。仅当用户明确要求「装面板 / 雷池」时再处理。
 
 ### 基础工具
 
