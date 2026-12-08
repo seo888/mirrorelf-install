@@ -5,24 +5,79 @@
 > 本仓库**仅含**安装脚本与 Compose，**不含**业务源码。  
 > 程序以 Docker Hub 镜像 [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf) 分发。
 
-[中文](README.md) · [English](README-en.md) · [AI Agent 安装](README-Agent.md) · [人工保姆级教程](README-Person.md)
+[中文](README.md) · [English](README-en.md)
 
-> **AI Agent**：请只读 [README-Agent.md](README-Agent.md)。  
-> **新服务器逐步安装**：见 [README-Person.md](README-Person.md)。
+---
+
+## 安装
+
+安装使用 Docker Hub 上的 **`seo888/mirrorelf:latest`**（Watchtower 跟进更新）。请勿特意安装历史版本标签。
+
+### 选哪份文档？
+
+| 你是谁 | 读什么 |
+|--------|--------|
+| **AI Agent**（Cursor / Codex / 等无人值守装机） | 只读 **[README-Agent.md](README-Agent.md)**，按其中的非交互契约执行 |
+| **人工 / 新服务器从零部署**（装 Docker、面板、雷池、交互提问等） | 看 **[README-Person.md](README-Person.md)** 保姆级教程 |
+| **已有 Docker，只想立刻装上** | 直接用下方一键命令 |
+
+### 一键安装（已有 Docker）
+
+需已安装 [Docker](https://docs.docker.com/engine/install/) 与 **Docker Compose v2**：
+
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+```
+
+### 安装完成后
+
+| 项目 | 地址 |
+|------|------|
+| 站点 | `http://<服务器IP>:16888/` |
+| 管理后台 | `http://<服务器IP>:16888/_/admin/` |
+| 默认账号 | `admin` / `admin` |
+
+> **生产环境请立即修改默认密码。**
+
+若使用 Nginx / 雷池等对外暴露：回源 **`http://127.0.0.1:16888`**（app 为 host 网络）。不要在无访问控制时把 `16888` 裸露公网。
+
+数据目录、权限修复、卸载等见 [README-Person.md](README-Person.md)。
+
+### 运维速查
+
+| 环境变量 | 说明 |
+|----------|------|
+| `MIRRORELF_INSTALL_WATCHTOWER=1` | 非交互：安装 Watchtower |
+| `MIRRORELF_INSTALL_WATCHTOWER=0` | 非交互：不安装 |
+| `MIRRORELF_SKIP_WATCHTOWER=1` | 兼容写法，表示不装 |
+
+```bash
+cd /www/mirrorelf
+docker compose -f compose.hub.yml --env-file env.hub ps
+docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
+```
+
+已装机若还是旧 compose，用相同环境变量再跑一次 `install.sh` 即可补齐。
+
+非交互卸载：
+
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
+```
 
 ---
 
 ## 目录
 
+- [安装](#安装)
 - [产品简介](#产品简介)
 - [四种站点模式](#四种站点模式)
 - [AI 能力](#ai-能力)
 - [镜像 · SEO · 运营](#镜像--seo--运营)
 - [管理后台](#管理后台)
 - [技术栈](#技术栈)
-- [快速安装](#快速安装)
-- [安装完成后](#安装完成后)
-- [运维](#运维)
 - [仓库文件](#仓库文件)
 
 ---
@@ -141,58 +196,6 @@
 | 认证 | axum-login、Argon2、tower-sessions |
 | 监控 | Prometheus（`/metrics`，需登录） |
 | 部署 | Docker / Compose；[`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf)；可选 Watchtower |
-
----
-
-## 快速安装
-
-已安装 [Docker](https://docs.docker.com/engine/install/) 与 **Docker Compose v2** 时，一条命令安装 **`seo888/mirrorelf:latest`**（Watchtower 跟进更新）。请勿特意安装历史版本标签。
-
-从零部署、交互安装、面板 / WAF 等详见 **[README-Person.md](README-Person.md)**。
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-## 安装完成后
-
-| 项目 | 地址 |
-|------|------|
-| 站点 | `http://<服务器IP>:16888/` |
-| 管理后台 | `http://<服务器IP>:16888/_/admin/` |
-| 默认账号 | `admin` / `admin` |
-
-> **生产环境请立即修改默认密码。**
-
-若使用 Nginx / 雷池等对外暴露：回源 **`http://127.0.0.1:16888`**（app 为 host 网络）。不要在无访问控制时把 `16888` 裸露公网。
-
-数据目录、权限修复、卸载等见 [README-Person.md](README-Person.md)。
-
----
-
-## 运维
-
-| 环境变量 | 说明 |
-|----------|------|
-| `MIRRORELF_INSTALL_WATCHTOWER=1` | 非交互：安装 Watchtower |
-| `MIRRORELF_INSTALL_WATCHTOWER=0` | 非交互：不安装 |
-| `MIRRORELF_SKIP_WATCHTOWER=1` | 兼容写法，表示不装 |
-
-```bash
-cd /www/mirrorelf
-docker compose -f compose.hub.yml --env-file env.hub ps
-docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
-```
-
-已装机若还是旧 compose，用相同环境变量再跑一次 `install.sh` 即可补齐。
-
-非交互卸载：
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
-```
 
 ---
 

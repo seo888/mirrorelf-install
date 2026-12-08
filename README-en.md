@@ -5,24 +5,75 @@
 > This repo contains **install scripts and Compose only** — **not** application source.  
 > Images are published on Docker Hub as [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf).
 
-[中文](README.md) · [English](README-en.md) · [AI Agent install](README-Agent.md) · [Human step-by-step](README-Person.md)
+[中文](README.md) · [English](README-en.md)
 
-> **AI agents:** read **[README-Agent.md](README-Agent.md) only**.  
-> **New server / interactive install:** see **[README-Person.md](README-Person.md)** (Chinese).
+---
+
+## Install
+
+Installs **`seo888/mirrorelf:latest`** from Docker Hub (Watchtower keeps it current). Do not deliberately install historical tags.
+
+### Which doc should I read?
+
+| You are… | Read |
+|----------|------|
+| **AI Agent** (Cursor / Codex / unattended install) | **[README-Agent.md](README-Agent.md) only** — follow its non-interactive contract |
+| **Human / new server from scratch** (Docker, panels, WAF, interactive prompts) | **[README-Person.md](README-Person.md)** step-by-step (Chinese) |
+| **Docker already installed, just want it up** | Use the one-liner below |
+
+### One-click install (Docker ready)
+
+Requires [Docker](https://docs.docker.com/engine/install/) and **Docker Compose v2**:
+
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+```
+
+### After install
+
+| Item | URL |
+|------|-----|
+| Site | `http://<host>:16888/` |
+| Admin | `http://<host>:16888/_/admin/` |
+| Default login | `admin` / `admin` |
+
+> **Change the default password in production.**
+
+Data directories, permissions, uninstall, and ops details: [README-Person.md](README-Person.md).
+
+### Ops cheatsheet
+
+| Variable | Effect |
+|----------|--------|
+| `MIRRORELF_INSTALL_WATCHTOWER=1` | Non-interactive: install Watchtower |
+| `MIRRORELF_INSTALL_WATCHTOWER=0` | Non-interactive: skip |
+| `MIRRORELF_SKIP_WATCHTOWER=1` | Legacy alias to skip |
+
+```bash
+cd /www/mirrorelf
+docker compose -f compose.hub.yml --env-file env.hub ps
+docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
+```
+
+Non-interactive uninstall:
+
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
+```
 
 ---
 
 ## Contents
 
+- [Install](#install)
 - [Introduction](#introduction)
 - [Four site modes](#four-site-modes)
 - [AI capabilities](#ai-capabilities)
 - [Mirror · SEO · Ops](#mirror--seo--ops)
 - [Admin console](#admin-console)
 - [Tech stack](#tech-stack)
-- [Quick install](#quick-install)
-- [After install](#after-install)
-- [Operations](#operations)
 - [Files in this repo](#files-in-this-repo)
 
 ---
@@ -138,54 +189,6 @@ Open `http://<host>:16888/_/admin/` (hash routing; zh/en, light/dark)
 | Auth | axum-login, Argon2, tower-sessions |
 | Metrics | Prometheus (`/metrics`, login required) |
 | Deploy | Docker / Compose; [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf); optional Watchtower |
-
----
-
-## Quick install
-
-With [Docker](https://docs.docker.com/engine/install/) and **Docker Compose v2** already installed, one non-interactive command installs **`seo888/mirrorelf:latest`** (Watchtower keeps it current). Do not deliberately install historical tags.
-
-For zero-to-hero, interactive prompts, panels / WAF, see **[README-Person.md](README-Person.md)**.
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-## After install
-
-| Item | URL |
-|------|-----|
-| Site | `http://<host>:16888/` |
-| Admin | `http://<host>:16888/_/admin/` |
-| Default login | `admin` / `admin` |
-
-> **Change the default password in production.**
-
-Data directories, permissions, uninstall, and ops details: [README-Person.md](README-Person.md).
-
----
-
-## Operations
-
-| Variable | Effect |
-|----------|--------|
-| `MIRRORELF_INSTALL_WATCHTOWER=1` | Non-interactive: install Watchtower |
-| `MIRRORELF_INSTALL_WATCHTOWER=0` | Non-interactive: skip |
-| `MIRRORELF_SKIP_WATCHTOWER=1` | Legacy alias to skip |
-
-```bash
-cd /www/mirrorelf
-docker compose -f compose.hub.yml --env-file env.hub ps
-docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
-```
-
-Non-interactive uninstall:
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
-```
 
 ---
 
