@@ -105,7 +105,9 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
 
 MirrorElf 本身监听本机 **`16888`**（host 网络）。公网访问时请反代到 **`http://127.0.0.1:16888`**，**不要**在无访问控制时把 `16888` 裸露公网。
 
-**不想装雷池 → 用 Nginx 即可。** 已有 1Panel / 宝塔 / 系统自带 Nginx 时，配一条站点反代就够；不必再装雷池。
+站群场景下，反代必须接住**所有域名**：Nginx 用 `server_name _;`（或面板里域名填 `*`），雷池应用域名也**只能填 `*`**，不要写成某一个具体业务域名。
+
+**不想装雷池 → 用 Nginx 即可。** 已有 1Panel / 宝塔 / 系统自带 Nginx 时，配一条「全域名 / `*`」反代就够；不必再装雷池。
 
 #### 方案 A：Nginx（推荐不想装 WAF 时）
 
@@ -122,12 +124,13 @@ yum install -y nginx
 systemctl enable --now nginx
 ```
 
-示例站点配置（把 `your.domain.com` 换成你的域名；证书可后续用 certbot / 面板申请）：
+示例：默认站 / catch-all，把所有 Host 反代到 MirrorElf（证书可按需另配）：
 
 ```nginx
 server {
-    listen 80;
-    server_name your.domain.com;
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
 
     client_max_body_size 100m;
 
@@ -151,7 +154,7 @@ server {
 nginx -t && systemctl reload nginx
 ```
 
-用 1Panel / 宝塔时：新建网站 → 反向代理 → 目标 URL 填 `http://127.0.0.1:16888`。
+用 1Panel / 宝塔时：新建网站 → **域名填 `*`**（全站 / 泛域名）→ 反向代理目标 URL 填 `http://127.0.0.1:16888`。不要只绑单个业务域名。
 
 #### 方案 B：雷池 WAF（可选，交互）
 
@@ -163,11 +166,11 @@ nginx -t && systemctl reload nginx
 | XSS 检测 | 攻击防护中可先改为**仅观察** |
 | 管理地址 | `https://<你的主 IP>:9443`（安装后重置密码） |
 
-**添加防护应用示例：**
+**添加防护应用（域名必须为 `*`）：**
 
 | 字段 | 值 |
 |------|-----|
-| 域名 | `*` 或业务域名 |
+| 域名 | **`*`**（只能填这个，反代全部域名） |
 | 端口 | 按面板提示（常删默认 443 后自填） |
 | 上游服务器 | `http://127.0.0.1:16888` |
 | 备注 | MirrorElf |
