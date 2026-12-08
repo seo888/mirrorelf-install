@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.55",
+      "date": "2026-12-08",
+      "title": "域名 DNS 全量列表与备份表格导入还原",
+      "notes": [
+        "域名解析：支持「展示所有域名」分批拉全量并本地缓存；Whois / 解析预览 / 站点引用仅对当前可见行拉取，避免全表打满 API",
+        "域名解析表头：状态 / 分组 / 过户模板筛选改用 SelectMenu（与服务商下拉一致）；NS 文本单行自适应，记录数徽标紧贴文本",
+        "备份还原：还原页增加「导入表格 xlsx」（兼容 .txt），按导出摘要表格格式批量还原网站配置，可选跳过或覆盖已存在站点",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.54",
       "date": "2026-12-04",
       "title": "静态站 canonical 与路径规范、域名批量解析修复",
