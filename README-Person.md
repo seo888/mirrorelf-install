@@ -8,53 +8,11 @@
 
 ---
 
-## 一键安装（已有 Docker）
-
-### 交互安装
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-提示安装目录与是否装 Watchtower时：**直接回车** → `/www/mirrorelf` + 安装 Watchtower。
-
-### 非交互（推荐）
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-### 先下载再执行
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh -o install.sh
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install.sh
-```
-
-### 从 Git 克隆后安装
-
-```bash
-git clone https://github.com/seo888/mirrorelf-install.git
-cd mirrorelf-install
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install.sh
-```
-
-### 安装完成后
-
-| 项目 | 地址 |
-|------|------|
-| 站点 | `http://<服务器IP>:16888/` |
-| 管理后台 | `http://<服务器IP>:16888/_/admin/` |
-| 默认账号 | `admin` / `admin`（请尽快修改） |
-
----
-
 ## 新服务器保姆级教程
 
 适用于**从零部署**的新机：基础工具 →（可选）kejilion / Docker → MirrorElf →（可选）对外反代。  
 对外暴露时 **雷池 WAF 与 Nginx 二选一即可**，不装雷池就用 Nginx。  
-若服务器**已有 Docker**，跳到上方 [一键安装](#一键安装已有-docker) 即可。
+若服务器**已有 Docker**、只想一条命令装上，见文末 [一键安装（已有 Docker）](#一键安装已有-docker)。
 
 ### 1. 安装基础工具
 
@@ -272,3 +230,47 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
 # 交互
 curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
 ```
+
+---
+
+## 一键安装（已有 Docker）
+
+机器上**已经装好 Docker + Compose**、只想快速装 MirrorElf 时用本节。从零新机请从上面保姆级教程开始。
+
+### 交互安装
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+```
+
+提示安装目录与是否装 Watchtower时：**直接回车** → `/www/mirrorelf` + 安装 Watchtower。
+
+### 非交互（推荐）
+
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+```
+
+### 先下载再执行
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh -o install.sh
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install.sh
+```
+
+### 从 Git 克隆后安装
+
+```bash
+git clone https://github.com/seo888/mirrorelf-install.git
+cd mirrorelf-install
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install.sh
+```
+
+### 安装完成后
+
+| 项目 | 地址 |
+|------|------|
+| 站点 | `http://<服务器IP>:16888/` |
+| 管理后台 | `http://<服务器IP>:16888/_/admin/` |
+| 默认账号 | `admin` / `admin`（请尽快修改） |

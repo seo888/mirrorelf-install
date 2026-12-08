@@ -17,9 +17,22 @@
 
 | 你是谁 | 读什么 |
 |--------|--------|
-| **AI Agent**（Cursor / Codex / 等无人值守装机） | 只读 **[README-Agent.md](README-Agent.md)**，按其中的非交互契约执行 |
-| **人工 / 新服务器从零部署**（装 Docker、面板、雷池、交互提问等） | 看 **[README-Person.md](README-Person.md)** 保姆级教程 |
+| **AI Agent**（Cursor / Codex / 等无人值守装机） | 只读 **[README-Agent.md](README-Agent.md)**（含环境探测：缺 Docker 会装；有 Nginx 用 Nginx；有雷池用雷池；都没有则装雷池） |
+| **人工 / 新服务器从零部署** | 看 **[README-Person.md](README-Person.md)** 保姆级教程 |
 | **已有 Docker，只想立刻装上** | 直接用下方一键命令 |
+
+### 发给 AI Agent 的安装提示词（复制即用）
+
+把下面整段发给 Cursor / Codex 等 Agent。**把 `<用户的服务器IP>` 换成真实 IP**，并自行补上 SSH 等连接方式：
+
+```text
+请按照 https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md 安装文档，在服务器 <用户的服务器IP> 上安装 MirrorElf 程序，并测试跑通。
+
+服务器连接方式：
+（请在此处自行填写，例如：ssh root@<用户的服务器IP> ，或你常用的跳板 / 密钥说明）
+```
+
+Agent 会按 [README-Agent.md](README-Agent.md) 探测环境、安装依赖与反代，并以管理后台返回 `200` 为完成标准。
 
 ### 一键安装（已有 Docker）
 
@@ -40,7 +53,7 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
 
 > **生产环境请立即修改默认密码。**
 
-若使用 Nginx / 雷池等对外暴露：回源 **`http://127.0.0.1:16888`**（app 为 host 网络）。不要在无访问控制时把 `16888` 裸露公网。
+若使用 Nginx / 雷池等对外暴露：回源 **`http://127.0.0.1:16888`**，域名用 **`*`**（catch-all）。不要在无访问控制时把 `16888` 裸露公网。
 
 数据目录、权限修复、卸载等见 [README-Person.md](README-Person.md)。
 

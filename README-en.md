@@ -17,9 +17,20 @@ Installs **`seo888/mirrorelf:latest`** from Docker Hub (Watchtower keeps it curr
 
 | You are… | Read |
 |----------|------|
-| **AI Agent** (Cursor / Codex / unattended install) | **[README-Agent.md](README-Agent.md) only** — follow its non-interactive contract |
-| **Human / new server from scratch** (Docker, panels, WAF, interactive prompts) | **[README-Person.md](README-Person.md)** step-by-step (Chinese) |
-| **Docker already installed, just want it up** | Use the one-liner below |
+| **AI Agent** (Cursor / Codex / unattended) | **[README-Agent.md](README-Agent.md) only** (detect env: install Docker if missing; use Nginx if present; else Safeline if present; else install Safeline) |
+| **Human / new server from scratch** | **[README-Person.md](README-Person.md)** (Chinese) |
+| **Docker already installed** | One-liner below |
+
+### Prompt to paste into an AI Agent
+
+Replace `<SERVER_IP>` and fill in how to connect (SSH, etc.):
+
+```text
+Follow https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md to install MirrorElf on server <SERVER_IP>, then verify it works end-to-end.
+
+Server access:
+(fill in yourself, e.g. ssh root@<SERVER_IP> or your jump host / key notes)
+```
 
 ### One-click install (Docker ready)
 
@@ -40,7 +51,7 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
 
 > **Change the default password in production.**
 
-Data directories, permissions, uninstall, and ops details: [README-Person.md](README-Person.md).
+Reverse proxy upstream: **`http://127.0.0.1:16888`**, domain **`*`** (catch-all). See [README-Person.md](README-Person.md) for ops details.
 
 ### Ops cheatsheet
 
