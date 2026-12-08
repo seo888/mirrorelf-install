@@ -14,7 +14,9 @@
 ## Contents
 
 - [Introduction](#introduction)
-- [Features](#features)
+- [Four site modes](#four-site-modes)
+- [AI capabilities (core)](#ai-capabilities-core)
+- [Mirror · SEO · Ops](#mirror--seo--ops)
 - [Admin console](#admin-console)
 - [Tech stack](#tech-stack)
 - [Quick install](#quick-install)
@@ -26,72 +28,99 @@
 
 ## Introduction
 
-**MirrorElf** is a **Rust-based site mirroring engine and SEO operations platform**. A single service (default `:16888`) hosts many domains with real-time mirroring, PostgreSQL dual-layer cache, templated SEO processing, spider analytics, and AI automation. It ships a **Svelte 5 bilingual admin UI** and deploys via Docker with **no compile on the server**.
+**MirrorElf** is a **Rust-based, AI-driven site-fleet engine and SEO ops platform**. One Docker instance (default `:16888`) hosts **mirror / single-page SPA / multi-page static / CMS** sites together—with dual-layer cache, templated SEO, spider policies, plus **Agent provisioning, Prompt DIY, MCP, AI task queues, link wheel, and SEO intel**. Ships a **Svelte 5 bilingual admin UI**; **no compile on the server**.
 
-## Features
+One line: **many domains × four site modes × AI build & rewrite, ready out of the box.**
 
-### Mirroring & cache
+## Four site modes
 
-- **Dual-layer cache**: processed pages (`website_cache`) + upstream originals (`target_cache`) with FastCDC + LZ4 block dedup
-- Full-site mirroring, preview stream `/-/`, link mapping, path normalization, static asset streaming
-- Main site vs wildcard sites, DNS auto-provisioning, random target assignment and reachability probes
-- Language detection & HTML translation, page preload (background warm-up of in-page links)
+Website admin is mode-aware (dashboard filters Mirror / Single / Static / CMS):
+
+| Mode | Role | How AI helps |
+|------|------|--------------|
+| **Mirror** | Full-site reverse mirror + dual cache, TDK, replace rules, friend links | AI replace rules, AI TDK, DNS auto-provision, Agent batch mirror create |
+| **Single (SPA)** | Keyword-driven landing pages | Batch SPA create, **AI generate SPA** jobs |
+| **Static** | Multi-page static sites (sections / articles / sitemap / canonical) | **Agent full-site generate**, reference clones, scheduled posts, audit & fix |
+| **CMS** | Article-driven content sites | AI body & TDK, publish into site cache |
+
+Main vs wildcard sites can be split; DNS pointing at the host can auto-create sites and assign targets.
+
+## AI capabilities (core)
+
+### Models & gateway
+
+- **OpenAI-compatible**: multi-model, text/image split, outbound IP pin; auto-resume on gateway interrupt
+- **Prompt DIY**: official + custom pools, enable pool, custom Agent Skills; official presets embedded in the image
+- **MCP (`/mcp`)**: Streamable HTTP + dedicated `mcp_token` for Cursor / Codex / Grok—full Agent tool surface (incl. DNS / Cloudflare)
+
+### Agent provision & rewrite
+
+- **Provision tickets / live follow-ups**: DNS → Cloudflare → create → QA; retry & resume with compacted history
+- **Static-site Agent**: queue `website-static-generate` / append with live board; Design Read, audit checklist, anti-template tone
+- **SPA AI generate**: keyword → background job
+- **Ops assistant**: policy-driven auto create / scheduled posts / repair jobs
+
+### Queues & chat
+
+- **AI task board**: post-cache replace + TDK queues, concurrency, transcripts
+- **Row / batch AI**: replace rules, TDK / title-desc, friend-link placement, bulk static / SPA
+- **AI CHAT**: multi-session, attachments, image gen
+- **Page Agent**: natural-language control of the admin UI
+
+### Link wheel · intel · word banks
+
+- **AI link wheel**: friend-link graph (incl. 3D), natural placement, ++/-- batch, Agent optimize (no accidental site create)
+- **SEO intel**: webmaster tools, rank / related / backlinks, registrable domains
+- **Word-bank analysis / compare**: core terms, multi-node compare editor
+
+## Mirror · SEO · Ops
+
+### Mirror & cache
+
+- Dual-layer `website_cache` + `target_cache` (FastCDC + LZ4)
+- Preview `/-/`, link mapping, path norms, static streaming, translate & preload
 
 ### SEO & content
 
-- TDK templates & tag expressions, head/footer injection, friend-link segments & style templates
-- Sitemap / Robots, JSON-LD, SEO 404, external link filtering & random div/class
-- **Article CMS**: draft / published / archived; Markdown→HTML into site cache
-- **Template center**: edit `templates/web/` online; AI generation; jump from cache to editor
-
-### AI automation
-
-- OpenAI-compatible APIs (multi-model, text/image split, outbound IP pinning)
-- **AI cache tasks**: auto queue replace-lines + TDK after cache writes (PostgreSQL-backed queue)
-- **AI CHAT** multi-session chat, **AI link wheel** friend-link graph & batch edits
-- Cache Meta replace/TDK, template AI generation, Markdown analysis
-- **Page Agent**: natural-language control of the admin UI
+- TDK templates, head/footer, friend-link styles (natural placement)
+- Sitemap / Robots / JSON-LD / SEO 404; static canonical / OG / no trailing-slash paths
+- **Article CMS**, **template center** (AI HTML/CSS/JS/images)
 
 ### Ops & analytics
 
-- Dashboard: site scale, cache overview, system resources, QPS, 7-day/24h spider trends
-- Per-engine spider policies (Baidu, Sogou, 360, ByteDance, Bing, Google, etc.); SSE live access logs
-- **Site logs hub**: access logs, runtime logs, daily site reports
-- **Site query**: batch HTTP checks, search-engine indexing, WHOIS
-- **Keyword → domains**: pinyin / initials / English candidates + WHOIS
-- **Backup & restore**: granular `.mefbackup` export/import (SSE progress); **recycle bin** soft delete & restore
-- UA/IP ban, forced domain binding, ad redirects, global code injection, Telegram notifications
+- Dashboard by mode, spider QPS, **site logs hub**, site query, keyword → domains
+- **Backup / restore** (`.mefbackup` + table xlsx; filter by site type), recycle bin
+- Multi-node, Telegram, UA/IP ban, forced bind, ads, global inject
 
 ### Domain DNS
 
-- **Cloudflare / Gname / Dynadot** integration; Zone & record CRUD
-- One-click transfer from Gname/Dynadot to Cloudflare (full record sync)
-- Batch A records, WHOIS expiry, linked site counts
+- **Cloudflare / Gname / Dynadot**; one-click transfer to CF
+- Show-all domains with cache; visible-row Whois / preview / site refs
+- Header filters (status / group / contact template), batch A, WHOIS expiry
 
 ## Admin console
 
-Open `http://<host>:16888/_/admin/` (hash routing; zh/en UI, light/dark theme)
+Open `http://<host>:16888/_/admin/` (hash routing; zh/en, light/dark)
 
 | Module | Description |
 |--------|-------------|
-| Dashboard | Site & cache overview, system metrics, spider QPS & trends |
-| Websites | Mirror site CRUD, batch settings, DNS/WHOIS, TDK, preview |
-| Site cache | Browse/edit cache, Meta, AI replace, soft delete & restore |
-| Articles | Article editor, AI generation, publish/unpublish/republish |
-| Targets | Upstream targets + target cache (split view) |
-| Files | Online edit `doc/`, `prompt/`, `log/` |
-| Templates | HTML/CSS/JS/images; AI generation; image editor |
-| Tag docs | Embedded TDK / friend-link tag syntax reference |
-| Site query | Batch status/indexing/WHOIS; TSV export |
-| Keyword → domains | Pinyin / initials / English candidates + WHOIS |
-| AI tasks | Cache task queue, parallelism, conversation details |
-| AI link wheel | Friend-link graph, ++/-- batch edits, AI analysis |
-| AI CHAT | Multi-session chat, attachments, image generation |
-| Site logs | Access / runtime logs / daily reports |
-| Domain DNS | Cloudflare/Gname/Dynadot accounts & records |
-| Backup & restore | `.mefbackup` export/import with progress |
-| Recycle bin | Unified restore for sites/targets/cache/files |
-| Settings | Visual YAML editor (6 tabs) |
+| Dashboard | Mirror / SPA / static / CMS scale, cache & spider metrics |
+| Websites | Four-mode CRUD, batch create/settings/AI, DNS/WHOIS, preview |
+| Site cache | Browse/edit, Meta, AI replace, soft delete |
+| Articles / CMS | Editor, AI body & TDK, publish pipeline |
+| Targets | Upstream targets + target cache |
+| AI tasks | Agent / cache queues, live follow-ups |
+| AI CHAT | Multi-session chat, attachments, images |
+| AI link wheel | Friend-link graph, natural placement, batch optimize |
+| SEO intel | Webmaster tools, rank / related / backlinks / registrable |
+| Word tools | Analysis & multi-node compare |
+| Prompt DIY | Prompt & Agent Skill pools |
+| Templates | Template AI generation |
+| Domain DNS | CF / Gname / Dynadot |
+| Backup / recycle | `.mefbackup`, table import, soft restore |
+| Site logs / query | Access·runtime·daily; batch checks & WHOIS |
+| Files / tag docs | `doc/` `prompt/` `log/`; TDK tag help |
+| Settings | YAML, AI/MCP/nodes, auto-provision policies |
 
 ## Tech stack
 
@@ -100,15 +129,14 @@ Open `http://<host>:16888/_/admin/` (hash routing; zh/en UI, light/dark theme)
 | Runtime | Rust (Tokio), single binary |
 | Web | Axum 0.8, Tower (Brotli/Zstd/Gzip, sessions) |
 | Database | PostgreSQL 16 (SQLx async) |
-| Cache storage | FastCDC + BLAKE3 + LZ4 block dedup |
-| HTTP client | wreq + 256 browser persona pool; multi-IP / proxy |
-| HTML | scraper, lol_html, markup_fmt; jieba-rs tokenization |
-| Admin UI | Svelte 5 + Vite 8 + TypeScript; Chart.js, CodeMirror 6, AntV G6 |
-| AI | OpenAI-compatible APIs; Page Agent natural-language control |
+| Cache | FastCDC + BLAKE3 + LZ4 block dedup |
+| HTTP client | wreq + browser persona pool; multi-IP / proxy |
+| HTML | scraper, lol_html, markup_fmt; jieba-rs |
+| Admin UI | Svelte 5 + Vite + TypeScript; Chart.js, CodeMirror 6, AntV G6 |
+| AI | OpenAI-compatible; Agent jobs; MCP Streamable HTTP; Prompt DIY / Skills |
 | Auth | axum-login, Argon2, tower-sessions |
 | Metrics | Prometheus (`/metrics`, login required) |
-| Deploy | Docker / Docker Compose; image [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf) |
-| Optional | Watchtower (~10 min Hub poll) |
+| Deploy | Docker / Compose; [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf); optional Watchtower |
 
 ---
 

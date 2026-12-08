@@ -14,7 +14,9 @@
 ## 目录
 
 - [产品简介](#产品简介)
-- [核心功能](#核心功能)
+- [四种站点模式](#四种站点模式)
+- [AI 能力（核心卖点）](#ai-能力核心卖点)
+- [镜像 · SEO · 运营](#镜像--seo--运营)
 - [管理后台](#管理后台)
 - [技术栈](#技术栈)
 - [快速安装](#快速安装)
@@ -28,47 +30,78 @@
 
 ## 产品简介
 
-**MirrorElf（镜像精灵）** 是基于 Rust 的**站群镜像引擎与 SEO 运营平台**：在单一服务（默认 `:16888`）中托管海量域名，完成实时镜像、PostgreSQL 双层缓存、模板化 SEO 加工、蜘蛛分析与 AI 自动化。配套 **Svelte 5 中英管理后台**，支持 Docker 一键部署，服务器**无需编译**。
+**MirrorElf（镜像精灵）** 是基于 Rust 的 **AI 驱动站群引擎与 SEO 运营平台**：一台 Docker 实例（默认 `:16888`）同时托管 **镜像 / 单页 SPA / 多页静态站 / CMS** 四类站点，内置双层缓存、模板化 SEO、蜘蛛策略，以及 **Agent 建站、Prompt DIY、MCP、AI 任务队列、链轮与 SEO 情报** 等完整 AI 工作流。配套 **Svelte 5 中英管理后台**，服务器**无需编译**。
 
-## 核心功能
+一句话：**海量域名 + 四种站点模式 + AI 自动建站与改站，开箱即用。**
+
+## 四种站点模式
+
+后台网站管理按模式合页运营（仪表盘可筛「镜像 / 单页 / 静态 / CMS」）：
+
+| 模式 | 做什么 | AI 怎么帮你 |
+|------|--------|-------------|
+| **镜像** | 回源上游整站，双层缓存 + TDK/替换词/友链/链接映射 | AI 获取替换词、AI 生成 TDK、DNS 自动建站、Agent 批量建镜像站 |
+| **单页（SPA）** | 单页落地，关键词驱动 | 批量新建单页、**AI 生成 SPA** 入队后台任务 |
+| **静态** | 多页静态文件站（栏目 / 文章 / sitemap / canonical） | **Agent 生成整站**（website-static-generate）、参考仿站、定时发文、静态审计与修复 |
+| **CMS** | 文章库驱动的内容站 | 文章 AI 写正文 / TDK，发布写入站点缓存 |
+
+主站与泛站可分离配置；DNS 解析到本机后可按策略自动建站并分配目标。
+
+## AI 能力（核心卖点）
+
+### 模型与网关
+
+- **OpenAI 兼容**：多模型、文本/图片分离、指定出站 IP；中断可自动续跑
+- **Prompt DIY**：官方 + 自定义提示词池、启用池、可自建 Agent Skills；官方模板随镜像版本 `include_str` 打进预设
+- **MCP（`/mcp`）**：Streamable HTTP + 独立 `mcp_token`，对接 Cursor / Codex / Grok 等，暴露后台 Agent **全量工具**（含域名 DNS / Cloudflare 等）
+
+### Agent 建站与改站
+
+- **建站工单 / 直播跟帖**：Agent 跑 DNS → Cloudflare → 建站 → 质检全流程；失败可重试、跟帖续跑（压缩超长上下文）
+- **静态站 Agent 化**：入队 `website-static-generate` / append，看板看实时过程；Design Read、审计对照表、反模板味
+- **单页 SPA AI 生成**：按关键词入队生成落地页
+- **运营助手**：策略驱动的自动建站 / 定时发文 / 修复类任务
+
+### AI 任务队列与对话
+
+- **AI 任务看板**：缓存后自动排队「替换词 + TDK」、并行度、对话详情
+- **行内 / 批量 AI**：AI 获取替换词（覆盖或追加）、AI 生成 TDK / 仅标题描述、AI 友链位置、批量静态站 / SPA
+- **AI CHAT**：多会话、附件、图片生成
+- **Page Agent**：自然语言直接操作管理后台
+
+### 链轮 · 情报 · 词库
+
+- **AI 链轮**：友链关系图（含 3D）、自然植入、++/-- 批量、优化入队 Agent（禁止误建站）
+- **SEO 情报**：站长工具、排名 / 相关词 / 外链、可注册域名与批量注册入口
+- **词库分析 / 比对**：核心词、多节点词库比对编辑（CodeMirror）、未满 N 站筛选
+
+## 镜像 · SEO · 运营
 
 ### 镜像与缓存
 
 - **双层缓存**：加工页 `website_cache` + 上游原文 `target_cache`（FastCDC + LZ4 块级去重）
 - 全站镜像、预览流 `/-/`、链接映射、路径规范化、静态资源流式回源
-- 主站/泛站分离、DNS 自动建站、随机目标分配与可达性探测
-- 多语言检测与 HTML 翻译、页面预加载（访客打开后后台预热内链）
+- 随机目标分配与可达性探测、多语言检测与 HTML 翻译、内链预热
 
 ### SEO 与内容
 
-- TDK 模板与标签表达式、页头/页脚注入、友链段与样式模板
-- Sitemap / Robots、JSON-LD、SEO 404、外链过滤与随机 div/class
-- **文章 CMS**：草稿/发布/归档，Markdown→HTML 写入网站缓存
-- **模板中心**：`templates/web/` 在线编辑，支持 AI 生成与从缓存跳转编辑
-
-### AI 自动化
-
-- OpenAI 兼容 API（多模型、文本/图片分离、指定出站 IP）
-- **AI 缓存任务**：缓存写入后自动排队替换词 + TDK 生成（PostgreSQL 持久化队列）
-- **AI CHAT** 多会话对话、**AI 链轮**友链关系图与批量调整
-- 缓存 Meta 替换词/TDK、模板 AI 生成、Markdown 分析
-- **Page Agent**：自然语言操作管理后台
+- TDK 模板与标签表达式、页头/页脚注入、友链段与样式模板（自然植入可默认开启）
+- Sitemap / Robots、JSON-LD、SEO 404、外链过滤；静态站 canonical / OG / 无末尾斜杠路径规范
+- **文章 CMS**、**模板中心**（AI 生成 HTML/CSS/JS/图）
 
 ### 运维与分析
 
-- 仪表盘：站点规模、缓存概况、系统资源、QPS、7 日/24h 蜘蛛趋势图
-- 分引擎蜘蛛策略（百度/搜狗/360/字节/Bing/Google 等）、访问日志 SSE 实时流
-- **站点日志 Hub**：访问日志、运行日志、站点日报
-- **站点查询**：批量 HTTP 检测、搜索引擎收录、WHOIS
-- **关键词匹配域名**：拼音 / 首字母 / 英文生成候选并 WHOIS
-- **备份还原**：`.mefbackup` 细粒度导出/导入（SSE 进度）；**回收站**软删除与恢复
-- UA/IP 封禁、强制绑域、广告跳转、全局代码注入、Telegram 通知
+- 仪表盘：四模式规模、缓存概况、系统资源、QPS、蜘蛛趋势
+- 分引擎蜘蛛策略、访问日志 SSE、**站点日志 Hub**
+- **站点查询**、**关键词 → 可注册域名**（WHOIS）
+- **备份还原**（`.mefbackup` + 表格 xlsx 导入；可按站点类型筛选）、**回收站**
+- UA/IP 封禁、强制绑域、广告跳转、全局注入、Telegram、多节点切换
 
 ### 域名解析
 
-- 接入 **Cloudflare / Gname / Dynadot**，Zone 与解析记录 CRUD
-- Gname/Dynadot 一键转入 Cloudflare（同步全量解析）
-- 批量 A 记录、WHOIS 到期、关联镜像站数量展示
+- **Cloudflare / Gname / Dynadot**：Zone 与记录 CRUD、一键转入 CF
+- 展示全部域名（本地缓存）、可见行懒加载 Whois / 解析预览 / 站点引用
+- 表头筛选（状态 / 分组 / 过户模板）、批量 A、WHOIS 到期
 
 ## 管理后台
 
@@ -76,24 +109,23 @@
 
 | 模块 | 说明 |
 |------|------|
-| 仪表盘 | 站点与缓存概况、系统监控、蜘蛛 QPS 与趋势图 |
-| 网站管理 | 镜像站 CRUD、批量设置、DNS/WHOIS、TDK、预览 |
-| 网站缓存 | 缓存浏览/编辑/Meta/AI 替换、软删除与回收 |
-| 文章管理 | 文章编辑、AI 生成、发布/撤回/重发 |
-| 目标管理 | 上游目标站 + 目标缓存（左目标右缓存） |
-| 文件管理 | `doc/`、`prompt/`、`log/` 在线浏览编辑 |
-| 模板中心 | HTML/CSS/JS/图片、AI 生成、图片编辑 |
-| 标签文档 | 内嵌 TDK/友链等标签语法说明 |
-| 站点查询 | 批量状态/收录/WHOIS、TSV 导出 |
-| 关键词匹配域名 | 拼音 / 首字母 / 英文生成候选并 WHOIS |
-| AI 任务 | 缓存任务队列、并行度、对话详情 |
-| AI 链轮 | 友链关系图、++/-- 批量调整、AI 分析 |
-| AI CHAT | 多会话对话、附件、图片生成 |
-| 站点日志 | 访问日志 / 运行日志 / 站点日报 |
-| 域名解析 | Cloudflare/Gname/Dynadot 账户与解析管理 |
-| 备份还原 | `.mefbackup` 导出/导入、进度跟踪 |
-| 回收站 | 网站/目标/缓存/文件统一恢复 |
-| 设置 | 系统 YAML 可视化编辑（6 个 Tab） |
+| 仪表盘 | 镜像/单页/静态/CMS 规模、缓存与蜘蛛监控 |
+| 网站管理 | 四模式合页 CRUD、批量建站/设置/AI 操作、DNS/WHOIS、预览 |
+| 网站缓存 | 浏览/编辑/Meta/AI 替换、软删除与回收 |
+| 文章 / CMS | 文章编辑、AI 正文与 TDK、发布流水线 |
+| 目标管理 | 上游目标 + 目标缓存 |
+| AI 任务 | Agent / 缓存任务队列、并行度、直播跟帖 |
+| AI CHAT | 多会话对话、附件、图片 |
+| AI 链轮 | 友链图谱、自然植入、批量优化 |
+| SEO 情报 | 站长工具、排名/相关词/外链/可注册域 |
+| 词库工具 | 词库分析、多节点比对 |
+| Prompt DIY | 提示词与 Agent Skills 启用池 |
+| 模板中心 | 模板与 AI 生成 |
+| 域名解析 | CF / Gname / Dynadot |
+| 备份还原 / 回收站 | `.mefbackup`、表格导入、软删除恢复 |
+| 站点日志 / 查询 | 访问·运行·日报；批量检测与 WHOIS |
+| 文件管理 / 标签文档 | `doc/` `prompt/` `log/`；TDK 标签说明 |
+| 设置 | 系统 YAML、AI/MCP/节点、自动建站策略等 |
 
 ## 技术栈
 
@@ -103,14 +135,13 @@
 | Web 框架 | Axum 0.8、Tower（Brotli/Zstd/Gzip 压缩、会话） |
 | 数据库 | PostgreSQL 16（SQLx 异步） |
 | 缓存存储 | FastCDC + BLAKE3 + LZ4 块级去重 |
-| 出站 HTTP | wreq + 256 浏览器 persona 池；多 IP / 代理 |
+| 出站 HTTP | wreq + 浏览器 persona 池；多 IP / 代理 |
 | 页面处理 | scraper、lol_html、markup_fmt；jieba-rs 分词 |
-| 管理端 | Svelte 5 + Vite 8 + TypeScript；Chart.js、CodeMirror 6、AntV G6 |
-| AI 集成 | OpenAI 兼容 API；Page Agent 自然语言操控 |
+| 管理端 | Svelte 5 + Vite + TypeScript；Chart.js、CodeMirror 6、AntV G6 |
+| AI | OpenAI 兼容；Agent 任务；MCP Streamable HTTP；Prompt DIY / Skills |
 | 认证 | axum-login、Argon2、tower-sessions |
-| 监控 | Prometheus 指标（`/metrics`，需登录） |
-| 部署 | Docker / Docker Compose；镜像 [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf) |
-| 可选组件 | Watchtower（约每 10 分钟检查 Hub 更新） |
+| 监控 | Prometheus（`/metrics`，需登录） |
+| 部署 | Docker / Compose；[`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf)；可选 Watchtower |
 
 ---
 
