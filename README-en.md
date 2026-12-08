@@ -5,9 +5,10 @@
 > This repo contains **install scripts and Compose only** — **not** application source.  
 > Images are published on Docker Hub as [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf).
 
-[中文](README.md) · [English](README-en.md) · [AI Agent install](README-Agent.md)
+[中文](README.md) · [English](README-en.md) · [AI Agent install](README-Agent.md) · [Human step-by-step](README-Person.md)
 
-> **AI agents:** read **[README-Agent.md](README-Agent.md) only** for unattended install. Do not use this human-oriented README as the install playbook.
+> **AI agents:** read **[README-Agent.md](README-Agent.md) only**.  
+> **New server / interactive install:** see **[README-Person.md](README-Person.md)** (Chinese).
 
 ---
 
@@ -15,7 +16,7 @@
 
 - [Introduction](#introduction)
 - [Four site modes](#four-site-modes)
-- [AI capabilities (core)](#ai-capabilities-core)
+- [AI capabilities](#ai-capabilities)
 - [Mirror · SEO · Ops](#mirror--seo--ops)
 - [Admin console](#admin-console)
 - [Tech stack](#tech-stack)
@@ -45,7 +46,7 @@ Website admin is mode-aware (dashboard filters Mirror / Single / Static / CMS):
 
 Main vs wildcard sites can be split; DNS pointing at the host can auto-create sites and assign targets.
 
-## AI capabilities (core)
+## AI capabilities
 
 ### Models & gateway
 
@@ -142,63 +143,14 @@ Open `http://<host>:16888/_/admin/` (hash routing; zh/en, light/dark)
 
 ## Quick install
 
-Installs **`seo888/mirrorelf:latest`** from Docker Hub (Watchtower keeps it current). Do not deliberately install historical tags.
+With [Docker](https://docs.docker.com/engine/install/) and **Docker Compose v2** already installed, one non-interactive command installs **`seo888/mirrorelf:latest`** (Watchtower keeps it current). Do not deliberately install historical tags.
 
-### Requirements
-
-[Docker Engine](https://docs.docker.com/engine/install/) and the **Docker Compose v2** plugin.
-
-### One command
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-Interactive prompts: install dir and Watchtower — **Enter** → `/www/mirrorelf` + Watchtower on.
-
-### Non-interactive
+For zero-to-hero, interactive prompts, panels / WAF, see **[README-Person.md](README-Person.md)**.
 
 ```bash
 MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
-
-### Data directories
-
-All paths are **bind-mounted on the host** under the install directory:
-
-| Directory | Purpose |
-|-----------|---------|
-| `config/` | App config (`config.yml`, hot-reload) |
-| `log/` | Runtime & access logs (JSONL by day) |
-| `data/` | App data (spider counters, backup staging, etc.) |
-| `doc/` | Word lists & `target.txt` — editable on host |
-| `templates/` | Site HTML templates (`templates/web/`) |
-| `prompt/` | AI prompt templates (page-replace, tdk-rules, etc.) |
-| `website/` | Static site files (`website/{root}/{full}/`); **must be mounted** or Watchtower image updates wipe them |
-| `pgdata/` | PostgreSQL data files |
-| `_static/` | User static assets (`js/`, `images/`, etc.) |
-
-> If the admin UI shows a “deploy out of date” banner, re-run `install.sh` once in the install directory (backs up compose; does not wipe data). The script stamps `data/.mirrorelf_install_schema`.
-
-> The admin UI at `/_/admin` is synced from the image entrypoint on startup and is **not overwritten**.  
-> App directories are owned by **uid 10001** (`install.sh` runs `chown` automatically).
-
-<details>
-<summary><strong>Troubleshooting</strong></summary>
-
-**Permission denied** — if you see `cp: cannot create regular file 'config/config.yml': Permission denied`:
-
-```bash
-cd /www/mirrorelf
-sudo chown -R 10001:10001 config log data doc templates prompt website _static
-sudo chown -R 999:999 pgdata
-docker compose -f compose.hub.yml --env-file env.hub up -d
-```
-
-**Port conflict** — if host port **5432** is in use, set `MIRRORELF_PG_HOST_PORT=15432` in `env.hub` (the installer may auto-detect and write this).
-
-</details>
 
 ## After install
 
@@ -210,13 +162,11 @@ docker compose -f compose.hub.yml --env-file env.hub up -d
 
 > **Change the default password in production.**
 
+Data directories, permissions, uninstall, and ops details: [README-Person.md](README-Person.md).
+
 ---
 
 ## Operations
-
-### Watchtower (auto-update)
-
-The installer asks whether to enable Watchtower; **Enter** or `Y` installs it (~10 min Hub poll).
 
 | Variable | Effect |
 |----------|--------|
@@ -224,33 +174,11 @@ The installer asks whether to enable Watchtower; **Enter** or `Y` installs it (~
 | `MIRRORELF_INSTALL_WATCHTOWER=0` | Non-interactive: skip |
 | `MIRRORELF_SKIP_WATCHTOWER=1` | Legacy alias to skip |
 
-View logs:
-
 ```bash
 cd /www/mirrorelf
+docker compose -f compose.hub.yml --env-file env.hub ps
 docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
 ```
-
-### Manual install
-
-```bash
-git clone https://github.com/seo888/mirrorelf-install.git
-cd mirrorelf-install
-cp env.hub.example env.hub
-bash install.sh
-```
-
-### Full uninstall
-
-Stops containers, **removes volumes** (database included), and optionally deletes the install directory and images.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
-```
-
-- `curl | bash` prompts via `/dev/tty`; a single detected install dir is auto-selected
-- Wrong `MIRRORELF_INSTALL_DIR` in your shell is ignored with a warning
-- If you used a custom path, enter it when asked (do not blindly accept `/www/mirrorelf`)
 
 Non-interactive uninstall:
 
@@ -258,8 +186,6 @@ Non-interactive uninstall:
 MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
 ```
-
-> Remove any Nginx / WAF upstream pointing at port **16888** on this host manually.
 
 ---
 
@@ -272,6 +198,9 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
 | `compose.hub.yml` | App + Postgres (+ optional Watchtower) |
 | `env.hub.example` | Sample env file |
 | `README-Agent.md` | **AI Agent** unattended install playbook |
+| `README-Person.md` | **Human** step-by-step install & ops (Chinese) |
+| `releases.manifest.json` | Version history for deployed instances |
+| `fix-pg-max-locks.sh` | Raise Postgres lock limits |
 
 - Application source code is **not** included; it is maintained privately
 - If you fork and change ports/volumes in `compose.hub.yml`, keep the embedded compose in `install.sh` in sync

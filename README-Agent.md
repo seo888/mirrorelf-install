@@ -1,6 +1,6 @@
 # MirrorElf — AI Agent 无人值守安装
 
-> **本文件专供 AI Agent。** 人类用户请看 [README.md](README.md)。  
+> **本文件专供 AI Agent。** 人类用户请看 [README.md](README.md) / [README-Person.md](README-Person.md)。  
 > Agent 安装时**只读本文件**，不要依赖 README 里的产品介绍或交互式面板教程。
 
 安装始终拉取 Docker Hub 的 **`seo888/mirrorelf:latest`**。  

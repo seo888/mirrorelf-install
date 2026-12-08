@@ -5,9 +5,10 @@
 > 本仓库**仅含**安装脚本与 Compose，**不含**业务源码。  
 > 程序以 Docker Hub 镜像 [`seo888/mirrorelf`](https://hub.docker.com/r/seo888/mirrorelf) 分发。
 
-[中文](README.md) · [English](README-en.md) · [AI Agent 安装](README-Agent.md)
+[中文](README.md) · [English](README-en.md) · [AI Agent 安装](README-Agent.md) · [人工保姆级教程](README-Person.md)
 
-> **AI Agent**：请只读 [README-Agent.md](README-Agent.md)，不要用本文做无人值守安装。
+> **AI Agent**：请只读 [README-Agent.md](README-Agent.md)。  
+> **新服务器逐步安装**：见 [README-Person.md](README-Person.md)。
 
 ---
 
@@ -15,7 +16,7 @@
 
 - [产品简介](#产品简介)
 - [四种站点模式](#四种站点模式)
-- [AI 能力（核心卖点）](#ai-能力核心卖点)
+- [AI 能力](#ai-能力)
 - [镜像 · SEO · 运营](#镜像--seo--运营)
 - [管理后台](#管理后台)
 - [技术栈](#技术栈)
@@ -23,8 +24,6 @@
 - [安装完成后](#安装完成后)
 - [运维](#运维)
 - [仓库文件](#仓库文件)
-- [可选：面板 / WAF（需人工或专用工具）](#可选面板--waf需人工或专用工具)
-- [版本清单同步（开发者）](#版本清单同步开发者)
 
 ---
 
@@ -47,7 +46,7 @@
 
 主站与泛站可分离配置；DNS 解析到本机后可按策略自动建站并分配目标。
 
-## AI 能力（核心卖点）
+## AI 能力
 
 ### 模型与网关
 
@@ -147,76 +146,14 @@
 
 ## 快速安装
 
-安装使用 Docker Hub 上的 **`seo888/mirrorelf:latest`**（由 Watchtower 跟进更新）。请勿特意安装历史版本标签。
+已安装 [Docker](https://docs.docker.com/engine/install/) 与 **Docker Compose v2** 时，一条命令安装 **`seo888/mirrorelf:latest`**（Watchtower 跟进更新）。请勿特意安装历史版本标签。
 
-### 前置条件
-
-已安装 [Docker](https://docs.docker.com/engine/install/) 与 **Docker Compose v2** 插件。
-
-### 一条命令
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-交互时会询问安装目录与是否装 Watchtower：**直接回车** → 目录 `/www/mirrorelf`、安装 Watchtower。
-
-### 非交互
+从零部署、交互安装、面板 / WAF 等详见 **[README-Person.md](README-Person.md)**。
 
 ```bash
 MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
-
-**先下载再执行：**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh -o install.sh
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install.sh
-```
-
-### 数据目录
-
-安装目录下各子目录**直接映射到宿主机**，Watchtower 换镜像后数据仍保留：
-
-| 目录 | 说明 |
-|------|------|
-| `config/` | 应用配置（`config.yml`，支持热重载） |
-| `log/` | 运行日志与访问日志（JSONL 按日） |
-| `data/` | 业务数据（蜘蛛计数、备份 staging 等） |
-| `doc/` | 词库与 `target.txt` 等，可直接编辑 |
-| `templates/` | 网站 HTML 模板（`templates/web/`） |
-| `prompt/` | AI 提示词模板 |
-| `website/` | 静态站点文件；**必须挂载**，否则 Watchtower 换镜像会清空 |
-| `pgdata/` | PostgreSQL 数据库文件 |
-| `_static/` | 用户自写静态资源（`js/`、`images/` 等） |
-
-> 管理后台若提示「部署未对齐」，在安装目录用相同环境变量**重跑一次** `install.sh` 即可自愈（会备份 compose，不删业务数据）；脚本会写入 `data/.mirrorelf_install_schema`。  
-> 管理后台 `/_/admin` 由镜像 entrypoint 同步，**不会被覆盖**。  
-> 应用目录属主为 **uid 10001**（`install.sh` 会自动 `chown`）。
-
-<details>
-<summary><strong>故障排除</strong></summary>
-
-**权限错误** — 若启动报 `cp: cannot create regular file 'config/config.yml': Permission denied`：
-
-```bash
-cd /www/mirrorelf   # 你的安装目录
-sudo chown -R 10001:10001 config log data doc templates prompt website _static
-sudo chown -R 999:999 pgdata
-docker compose -f compose.hub.yml --env-file env.hub up -d
-```
-
-仍失败时，用当前镜像里的 uid 修正（旧镜像 uid 可能不是 10001）：
-
-```bash
-uid=$(docker run --rm --entrypoint id seo888/mirrorelf:latest mirrorelf | sed -n 's/uid=\([0-9]*\).*/\1/p')
-sudo chown -R "${uid}:${uid}" config log data doc templates prompt website _static
-```
-
-**端口冲突** — 若宿主机 **5432** 已被占用（如 1Panel 的 PostgreSQL），在 `env.hub` 中设置 `MIRRORELF_PG_HOST_PORT=15432`（安装脚本检测到占用时会自动写入）。容器启动时会自动把卷内 `config.yml` 的数据库地址改为 `127.0.0.1:该端口`，密码与 compose 中 Postgres 一致（`mirrorelf`）。
-
-</details>
 
 ## 安装完成后
 
@@ -230,11 +167,11 @@ sudo chown -R "${uid}:${uid}" config log data doc templates prompt website _stat
 
 若使用 Nginx / 雷池等对外暴露：回源 **`http://127.0.0.1:16888`**（app 为 host 网络）。不要在无访问控制时把 `16888` 裸露公网。
 
+数据目录、权限修复、卸载等见 [README-Person.md](README-Person.md)。
+
 ---
 
 ## 运维
-
-### Watchtower 自动更新
 
 | 环境变量 | 说明 |
 |----------|------|
@@ -242,41 +179,20 @@ sudo chown -R "${uid}:${uid}" config log data doc templates prompt website _stat
 | `MIRRORELF_INSTALL_WATCHTOWER=0` | 非交互：不安装 |
 | `MIRRORELF_SKIP_WATCHTOWER=1` | 兼容写法，表示不装 |
 
-`compose.hub.yml` 已配置：
-
-- `app` / `postgres`：`restart: unless-stopped`
-- Watchtower：`INCLUDE_STOPPED` + `REVIVE_STOPPED`（启动即 panic 成 `Exited` 时，Hub 有新镜像仍会重建拉起）
-
-已装机若还是旧 compose，用相同环境变量再跑一次 `install.sh` 即可补齐。
-
 ```bash
 cd /www/mirrorelf
+docker compose -f compose.hub.yml --env-file env.hub ps
 docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
 ```
 
-### 从 Git 安装
+已装机若还是旧 compose，用相同环境变量再跑一次 `install.sh` 即可补齐。
+
+非交互卸载：
 
 ```bash
-git clone https://github.com/seo888/mirrorelf-install.git
-cd mirrorelf-install
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install.sh
-```
-
-### 完全卸载
-
-```bash
-# 非交互（须能唯一确定目录）
 MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
 ```
-
-交互卸载：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
-```
-
-> 卸载后请自行删除 Nginx / WAF 上指向本机 `16888` 的回源。
 
 ---
 
@@ -288,95 +204,10 @@ curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/unins
 | `uninstall.sh` | 完全卸载脚本 |
 | `compose.hub.yml` | 应用 + Postgres（可选 Watchtower profile） |
 | `env.hub.example` | 环境变量示例 |
-| `README-Agent.md` | **AI Agent 专用**无人值守安装剧本 |
+| `README-Agent.md` | **AI Agent** 无人值守安装剧本 |
+| `README-Person.md` | **人工**保姆级安装与运维教程 |
 | `releases.manifest.json` | 版本说明（供实例拉取历史） |
 | `fix-pg-max-locks.sh` | 提高 Postgres lock 上限 |
 
 - 本仓库不包含 MirrorElf 业务源码  
 - 修改 `compose.hub.yml` 端口/卷时，请同步 `install.sh` 内嵌 compose 段落  
-
----
-
-## 可选：面板 / WAF（需人工或专用工具）
-
-> **安装 MirrorElf 本身不需要本节。** AI Agent 见 [README-Agent.md](README-Agent.md)，默认跳过面板。仅当用户明确要求「装面板 / 雷池」时再处理。
-
-### 基础工具
-
-```bash
-# Debian / Ubuntu
-apt update -y && apt install -y curl vim jq tar
-
-# CentOS / RHEL 系
-yum update -y && yum install -y curl vim jq tar
-```
-
-### kejilion / 1Panel / 雷池
-
-- kejilion：`curl -sS -O https://kejilion.pro/kejilion.sh && chmod +x kejilion.sh && ./kejilion.sh`，之后在交互面板装 Docker / 1Panel / 雷池  
-- 雷池回源示例：上游 `http://127.0.0.1:16888`，域名按业务配置；XSS 等策略按运维要求调整  
-- 雷池升级：`bash -c "$(curl -fsSLk https://waf-ce.chaitin.cn/release/latest/manager.sh)"`  
-
-### Docker 数据目录迁到 `/www/docker`（可选）
-
-```bash
-mkdir -p /www/docker
-systemctl stop docker
-printf '%s\n' '{"data-root": "/www/docker"}' > /etc/docker/daemon.json
-command -v apt >/dev/null && apt install -y rsync || yum install -y rsync
-rsync -aP /var/lib/docker/ /www/docker/
-systemctl start docker
-cd /www/mirrorelf && docker compose -f compose.hub.yml --env-file env.hub up -d
-```
-
----
-
-## 版本清单同步（开发者）
-
-> 供 MirrorElf 源码仓维护者使用。
-
-发版时将 `releases.manifest.json` 推送到 [seo888/mirrorelf-install](https://github.com/seo888/mirrorelf-install) 仓库根目录，供已部署实例通过 `remote_manifest_url` 拉取完整版本历史。
-
-### 一键同步（推荐）
-
-在 MirrorElf 根目录（需已克隆 `mirrorelf-install` 到同级目录，默认 `../mirrorelf-install`）：
-
-```powershell
-.\scripts\sync-install-manifest.ps1
-```
-
-| 参数 | 说明 |
-|------|------|
-| `-InstallRepo D:\code\mirrorelf-install` | 自定义 install 仓路径 |
-| `-DryRun` | 预览，不提交 |
-
-脚本流程：`config/releases.manifest.json` → `scripts/mirrorelf-install/` → install 仓根目录 → `git commit` → `git push`。
-
-### 手动步骤
-
-```bash
-# MirrorElf 根目录
-cp config/releases.manifest.json scripts/mirrorelf-install/releases.manifest.json
-
-# mirrorelf-install 克隆目录
-cp /path/to/MirrorElf/scripts/mirrorelf-install/releases.manifest.json ./releases.manifest.json
-git add releases.manifest.json && git commit -m "chore: sync releases manifest 0.12.55" && git push
-```
-
-远程 URL：`https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json`
-
-## 修复 Postgres「out of shared memory / max_locks_per_transaction」
-
-站点按域名 LIST 分区较多时，扫 `website` 父表可能锁爆共享内存，管理端列表接口返回 500。在**每台生产机**执行：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/fix-pg-max-locks.sh | bash
-```
-
-默认安装目录 `/www/mirrorelf`；其它路径：
-
-```bash
-MIRRORELF_HOME=/path/to/mirrorelf bash <(curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/fix-pg-max-locks.sh)
-```
-
-脚本会备份并改写 `compose.hub.yml`、重建 Postgres、重启 app。Docker Hub / Watchtower **不会**自动改 compose。
