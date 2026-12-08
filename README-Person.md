@@ -52,7 +52,8 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install
 
 ## 新服务器保姆级教程
 
-适用于**从零部署**的新机：基础工具 →（可选）kejilion / Docker → MirrorElf →（可选）雷池 WAF。  
+适用于**从零部署**的新机：基础工具 →（可选）kejilion / Docker → MirrorElf →（可选）对外反代。  
+对外暴露时 **雷池 WAF 与 Nginx 二选一即可**，不装雷池就用 Nginx。  
 若服务器**已有 Docker**，跳到上方 [一键安装](#一键安装已有-docker) 即可。
 
 ### 1. 安装基础工具
@@ -100,9 +101,61 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
 
-### 5. 配置雷池 WAF（可选，交互）
+### 5. 对外反代（可选）：Nginx 或 雷池，二选一
 
-`k` → **11. 面板工具 ▶** → **19. 雷池 WAF 防火墙面板**
+MirrorElf 本身监听本机 **`16888`**（host 网络）。公网访问时请反代到 **`http://127.0.0.1:16888`**，**不要**在无访问控制时把 `16888` 裸露公网。
+
+**不想装雷池 → 用 Nginx 即可。** 已有 1Panel / 宝塔 / 系统自带 Nginx 时，配一条站点反代就够；不必再装雷池。
+
+#### 方案 A：Nginx（推荐不想装 WAF 时）
+
+**Debian / Ubuntu 安装：**
+
+```bash
+apt update -y && apt install -y nginx
+```
+
+**CentOS / RHEL 系：**
+
+```bash
+yum install -y nginx
+systemctl enable --now nginx
+```
+
+示例站点配置（把 `your.domain.com` 换成你的域名；证书可后续用 certbot / 面板申请）：
+
+```nginx
+server {
+    listen 80;
+    server_name your.domain.com;
+
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://127.0.0.1:16888;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 3600s;
+    }
+}
+```
+
+写入后检查并重载：
+
+```bash
+nginx -t && systemctl reload nginx
+```
+
+用 1Panel / 宝塔时：新建网站 → 反向代理 → 目标 URL 填 `http://127.0.0.1:16888`。
+
+#### 方案 B：雷池 WAF（可选，交互）
+
+需要 WAF / 攻击防护时再装。`k` → **11. 面板工具 ▶** → **19. 雷池 WAF 防火墙面板**
 
 | 事项 | 说明 |
 |------|------|
@@ -125,9 +178,12 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
 bash -c "$(curl -fsSLk https://waf-ce.chaitin.cn/release/latest/manager.sh)"
 ```
 
+> **不要**同时让 Nginx 与雷池争抢同一公网 80/443 再双层反代到 16888，除非你明确知道链路怎么接。一般二选一。
+
 ### 6. 登录后台
 
-访问 `http://<你的主 IP>:16888/_/admin/`（若经雷池反代，则用你配置的公网域名）。
+- 未配反代：`http://<你的主 IP>:16888/_/admin/`
+- 已配 Nginx / 雷池：用你绑定的公网域名访问 `/_/admin/`
 
 | | |
 |---|---|
