@@ -36,20 +36,18 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
 
 ### AI agent prompt
 
-1. Replace `<SERVER_IP>`  
-2. **Never** paste private keys, passwords, or `.pem` into chat  
-3. Connection = alias or “already remote” only:
+Copy the block below to your agent. Replace `<SERVER_IP>`, and **separately** tell the agent how to log in (any one is fine):
 
-   - `Host mymirror` in `~/.ssh/config` + `ssh-agent` → tell the agent `ssh mymirror`
-   - Or open a **Remote-SSH** window, then run the agent there
-   - Or a cloud managed session (e.g. AWS SSM) with instance ID only
+- SSH username / password (e.g. `root` + your password)
+- A local SSH Host alias (e.g. `ssh mymirror`; keep the key in `ssh-agent` — don’t paste key files)
+- Already on the host via Cursor / VS Code **Remote-SSH**: say “run on this remote shell”
+- Cloud managed session (e.g. AWS SSM) with an instance ID
+
+**Do not** paste private key / `.pem` file contents into chat. If you used a server password, rotate it when convenient. MirrorElf defaults to `admin` / `admin` — **change it immediately after install**.
 
 ```text
-Follow https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md to install MirrorElf on server <SERVER_IP>, then verify it works end-to-end.
-
-Server access (no keys/passwords — alias or existing session only):
-e.g. use the local SSH alias: ssh mymirror
-(or: this is already a Remote-SSH session; run the playbook in the local shell)
+Follow https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md strictly:
+install MirrorElf on server <SERVER_IP> and verify the admin UI is reachable.
 ```
 
 Done when `http://127.0.0.1:16888/_/admin/` returns **200**.

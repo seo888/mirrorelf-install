@@ -36,20 +36,18 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
 
 ### AI 代装提示词
 
-1. 将 `<用户的服务器IP>` 换成真实 IP  
-2. **勿**把私钥、密码、`.pem` 贴进对话  
-3. 连接只写别名或「已在远端」：
+把下面整段复制给 Agent，把 `<服务器IP>` 换成真实地址，并**另外告诉 Agent 怎么登录这台机器**（任选其一即可）：
 
-   - `~/.ssh/config` 配好 `Host mymirror`，密钥进 `ssh-agent` → 提示词写 `ssh mymirror`
-   - 或 Cursor / VS Code **Remote-SSH** 连上后，在远端窗口直接让 Agent 装
-   - 或云厂商免密会话（如 AWS SSM），提示词只写实例 ID
+- SSH 账号密码（如 `root` / 你的密码）
+- 本机已配好的 SSH 别名（如 `ssh mymirror`，密钥留在 `ssh-agent`，不必贴私钥文件）
+- 已用 Cursor / VS Code **Remote-SSH** 连上：直接说「当前已在远端，就地执行」
+- 云厂商免密会话（如 AWS SSM），提供实例 ID
+
+**不要**把私钥 / `.pem` 文件内容贴进对话。服务器若用了账密登录，装完后按需轮换系统密码；MirrorElf 后台默认 `admin` / `admin`，**装好后立刻改密**。
 
 ```text
-请按照 https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md 安装文档，在服务器 <用户的服务器IP> 上安装 MirrorElf 程序，并测试跑通。
-
-服务器连接方式（勿粘贴密钥/密码，只写别名或已有会话）：
-例如：请用本机已配置的 SSH 别名执行：ssh mymirror
-（或：当前已是 Remote-SSH 远端会话，直接在本机 shell 执行安装剧本）
+请严格按 https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md
+在服务器 <服务器IP> 上安装 MirrorElf，并验证管理后台可访问（通测通过）。
 ```
 
 完成标准：本机 `http://127.0.0.1:16888/_/admin/` 返回 **200**。
