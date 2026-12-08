@@ -23,13 +23,23 @@ Installs **`seo888/mirrorelf:latest`** from Docker Hub (Watchtower keeps it curr
 
 ### Prompt to paste into an AI Agent
 
-Replace `<SERVER_IP>` and fill in how to connect (SSH, etc.):
+Replace `<SERVER_IP>`. **Do not paste private keys, passwords, or `.pem` contents into chat.**
+
+Safer access patterns:
+
+| Approach | What you do | Secrets in chat? |
+|----------|-------------|------------------|
+| **SSH Host alias + ssh-agent** | Configure `Host mymirror` in `~/.ssh/config`; load the key into `ssh-agent` / 1Password SSH Agent; tell the agent only `ssh mymirror` | No |
+| **Remote-SSH first** | Connect Cursor/VS Code via Remote-SSH, then run the agent in that remote window | No |
+| **Cloud managed session** | e.g. AWS SSM `start-session` using your local cloud CLI login | No |
+| **Avoid** | Pasting passwords / private key material into the prompt | Yes — don't |
 
 ```text
 Follow https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md to install MirrorElf on server <SERVER_IP>, then verify it works end-to-end.
 
-Server access:
-(fill in yourself, e.g. ssh root@<SERVER_IP> or your jump host / key notes)
+Server access (no keys/passwords — alias or existing session only):
+e.g. use the local SSH alias: ssh mymirror
+(or: this is already a Remote-SSH session; run the playbook in the local shell)
 ```
 
 ### One-click install (Docker ready)

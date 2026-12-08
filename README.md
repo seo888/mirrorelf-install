@@ -23,13 +23,23 @@
 
 ### 发给 AI Agent 的安装提示词（复制即用）
 
-把下面整段发给 Cursor / Codex 等 Agent。**把 `<用户的服务器IP>` 换成真实 IP**，并自行补上 SSH 等连接方式：
+把下面整段发给 Cursor / Codex 等 Agent。**把 `<用户的服务器IP>` 换成真实 IP**。
+
+**不要把私钥、密码、`.pem` 内容贴进对话。** 用下面任一方式让 Agent 操作服务器即可：
+
+| 方式 | 做法 | 密钥是否进对话 |
+|------|------|----------------|
+| **推荐：SSH 别名 + ssh-agent** | 本机 `~/.ssh/config` 配好 `Host mymirror`（`HostName` / `User` / `IdentityFile`），密钥交给系统 `ssh-agent` / 1Password SSH Agent；提示词里只写「用 `ssh mymirror` 连接」 | 否（Agent 只跑 `ssh`，读不到私钥文件内容） |
+| **推荐：先 Remote-SSH 再开 Agent** | 用 Cursor / VS Code Remote-SSH 连上服务器后，在**远端窗口**里让 Agent 装；此时终端已在服务器上 | 否（连接由 IDE 建立） |
+| **云厂商免密会话** | AWS SSM Session Manager / 同类产品：提示词写实例 ID，用 `aws ssm start-session` 等，靠本机已登录的云 CLI 身份 | 否（无传统 SSH 私钥） |
+| **不推荐** | 把密码、私钥全文、`IdentityFile` 路径+口令写进提示词 | 会暴露 |
 
 ```text
 请按照 https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md 安装文档，在服务器 <用户的服务器IP> 上安装 MirrorElf 程序，并测试跑通。
 
-服务器连接方式：
-（请在此处自行填写，例如：ssh root@<用户的服务器IP> ，或你常用的跳板 / 密钥说明）
+服务器连接方式（勿粘贴密钥/密码，只写别名或已有会话）：
+例如：请用本机已配置的 SSH 别名执行：ssh mymirror
+（或：当前已是 Remote-SSH 远端会话，直接在本机 shell 执行安装剧本）
 ```
 
 Agent 会按 [README-Agent.md](README-Agent.md) 探测环境、安装依赖与反代，并以管理后台返回 `200` 为完成标准。
