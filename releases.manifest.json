@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.57",
+      "date": "2026-12-09",
+      "title": "表格导入服务端并发与替换列映射修复",
+      "notes": [
+        "备份还原「导入表格 xlsx」：服务端有限并发建站（默认 10 路），进度仍走 SSE 按行更新",
+        "修复导入时本站全局/首页/内页空列被裁掉后，把本站全局替换误写入目标站全局替换；xlsx 按表头认列，替换区按固定 6 位对齐",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.56",
       "date": "2026-12-09",
       "title": "表格导入改服务端处理与非法 Host 防崩溃",
