@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.58",
+      "date": "2026-12-09",
+      "title": "表格导入 xlsx 空单元格解析修复",
+      "notes": [
+        "修复导入表格 xlsx：openpyxl 空单元格写成自闭合 <c .../> 时，旧解析把后续「本站全局替换」正文吞进「目标站全局替换」",
+        "服务端与前端 xlsx 解析均先识别自闭合空单元格，再读有正文的单元格；用 ywjx 导出样例验证本站规则落回本站列",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.57",
       "date": "2026-12-09",
       "title": "表格导入服务端并发与替换列映射修复",
