@@ -7,32 +7,42 @@
 
 [中文](README.md) · [English](README-en.md)
 
+**目录：** [安装](#安装) · [产品简介](#产品简介) · [四种站点模式](#四种站点模式) · [AI 能力](#ai-能力) · [镜像 · SEO · 运营](#镜像--seo--运营) · [管理后台](#管理后台) · [技术栈](#技术栈) · [仓库文件](#仓库文件)
+
 ---
 
 ## 安装
 
-安装使用 Docker Hub 上的 **`seo888/mirrorelf:latest`**（Watchtower 跟进更新）。请勿特意安装历史版本标签。
+镜像固定 **`seo888/mirrorelf:latest`**（Watchtower 自动更新）。请勿安装历史版本标签。
 
-### 选哪份文档？
+### 选一条路径
 
-| 你是谁 | 读什么 |
-|--------|--------|
-| **AI Agent**（Cursor / Codex / 等无人值守装机） | 只读 **[README-Agent.md](README-Agent.md)**（含环境探测：缺 Docker 会装；有 Nginx 用 Nginx；有雷池用雷池；都没有则装雷池） |
-| **人工 / 新服务器从零部署** | 看 **[README-Person.md](README-Person.md)** 保姆级教程 |
-| **已有 Docker，只想立刻装上** | 直接用下方一键命令 |
+| 场景 | 做法 |
+|------|------|
+| 已有 Docker | 下方 [一键命令](#一键命令) |
+| 让 AI 代装 | 复制 [安装提示词](#ai-代装提示词) → Agent 只读 [README-Agent.md](README-Agent.md) |
+| 新服务器手搓 | [README-Person.md](README-Person.md) 保姆级教程 |
 
-### 发给 AI Agent 的安装提示词（复制即用）
+Agent 会按环境自动处理：缺 Docker 则安装；有 Nginx 用 Nginx；有雷池用雷池；都没有则装雷池。反代域名一律 `*`。
 
-把下面整段发给 Cursor / Codex 等 Agent。**把 `<用户的服务器IP>` 换成真实 IP**。
+### 一键命令
 
-**不要把私钥、密码、`.pem` 内容贴进对话。** 用下面任一方式让 Agent 操作服务器即可：
+需已安装 [Docker](https://docs.docker.com/engine/install/) + **Compose v2**：
 
-| 方式 | 做法 | 密钥是否进对话 |
-|------|------|----------------|
-| **推荐：SSH 别名 + ssh-agent** | 本机 `~/.ssh/config` 配好 `Host mymirror`（`HostName` / `User` / `IdentityFile`），密钥交给系统 `ssh-agent` / 1Password SSH Agent；提示词里只写「用 `ssh mymirror` 连接」 | 否（Agent 只跑 `ssh`，读不到私钥文件内容） |
-| **推荐：先 Remote-SSH 再开 Agent** | 用 Cursor / VS Code Remote-SSH 连上服务器后，在**远端窗口**里让 Agent 装；此时终端已在服务器上 | 否（连接由 IDE 建立） |
-| **云厂商免密会话** | AWS SSM Session Manager / 同类产品：提示词写实例 ID，用 `aws ssm start-session` 等，靠本机已登录的云 CLI 身份 | 否（无传统 SSH 私钥） |
-| **不推荐** | 把密码、私钥全文、`IdentityFile` 路径+口令写进提示词 | 会暴露 |
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+```
+
+### AI 代装提示词
+
+1. 将 `<用户的服务器IP>` 换成真实 IP  
+2. **勿**把私钥、密码、`.pem` 贴进对话  
+3. 连接只写别名或「已在远端」：
+
+   - `~/.ssh/config` 配好 `Host mymirror`，密钥进 `ssh-agent` → 提示词写 `ssh mymirror`
+   - 或 Cursor / VS Code **Remote-SSH** 连上后，在远端窗口直接让 Agent 装
+   - 或云厂商免密会话（如 AWS SSM），提示词只写实例 ID
 
 ```text
 请按照 https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md 安装文档，在服务器 <用户的服务器IP> 上安装 MirrorElf 程序，并测试跑通。
@@ -42,38 +52,27 @@
 （或：当前已是 Remote-SSH 远端会话，直接在本机 shell 执行安装剧本）
 ```
 
-Agent 会按 [README-Agent.md](README-Agent.md) 探测环境、安装依赖与反代，并以管理后台返回 `200` 为完成标准。
+完成标准：本机 `http://127.0.0.1:16888/_/admin/` 返回 **200**。
 
-### 一键安装（已有 Docker）
+### 装好以后
 
-需已安装 [Docker](https://docs.docker.com/engine/install/) 与 **Docker Compose v2**：
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
-
-### 安装完成后
-
-| 项目 | 地址 |
-|------|------|
+| | |
+|--|--|
 | 站点 | `http://<服务器IP>:16888/` |
 | 管理后台 | `http://<服务器IP>:16888/_/admin/` |
-| 默认账号 | `admin` / `admin` |
+| 账号 | `admin` / `admin`（**立刻改密**） |
 
-> **生产环境请立即修改默认密码。**
+对外反代上游：`http://127.0.0.1:16888`，域名 **`*`**。勿把 `16888` 裸露公网。  
+数据目录 / 权限 / 卸载 → [README-Person.md](README-Person.md)
 
-若使用 Nginx / 雷池等对外暴露：回源 **`http://127.0.0.1:16888`**，域名用 **`*`**（catch-all）。不要在无访问控制时把 `16888` 裸露公网。
-
-数据目录、权限修复、卸载等见 [README-Person.md](README-Person.md)。
-
-### 运维速查
+<details>
+<summary><strong>运维速查</strong></summary>
 
 | 环境变量 | 说明 |
 |----------|------|
-| `MIRRORELF_INSTALL_WATCHTOWER=1` | 非交互：安装 Watchtower |
-| `MIRRORELF_INSTALL_WATCHTOWER=0` | 非交互：不安装 |
-| `MIRRORELF_SKIP_WATCHTOWER=1` | 兼容写法，表示不装 |
+| `MIRRORELF_INSTALL_WATCHTOWER=1` | 装 Watchtower |
+| `MIRRORELF_INSTALL_WATCHTOWER=0` | 不装 |
+| `MIRRORELF_SKIP_WATCHTOWER=1` | 兼容：不装 |
 
 ```bash
 cd /www/mirrorelf
@@ -81,27 +80,15 @@ docker compose -f compose.hub.yml --env-file env.hub ps
 docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
 ```
 
-已装机若还是旧 compose，用相同环境变量再跑一次 `install.sh` 即可补齐。
-
-非交互卸载：
+旧 compose 自愈：相同环境变量再跑一次 `install.sh`。
 
 ```bash
+# 非交互卸载
 MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
 ```
 
----
-
-## 目录
-
-- [安装](#安装)
-- [产品简介](#产品简介)
-- [四种站点模式](#四种站点模式)
-- [AI 能力](#ai-能力)
-- [镜像 · SEO · 运营](#镜像--seo--运营)
-- [管理后台](#管理后台)
-- [技术栈](#技术栈)
-- [仓库文件](#仓库文件)
+</details>
 
 ---
 

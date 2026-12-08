@@ -7,32 +7,42 @@
 
 [中文](README.md) · [English](README-en.md)
 
+**Contents:** [Install](#install) · [Introduction](#introduction) · [Four site modes](#four-site-modes) · [AI capabilities](#ai-capabilities) · [Mirror · SEO · Ops](#mirror--seo--ops) · [Admin console](#admin-console) · [Tech stack](#tech-stack) · [Files](#files-in-this-repo)
+
 ---
 
 ## Install
 
-Installs **`seo888/mirrorelf:latest`** from Docker Hub (Watchtower keeps it current). Do not deliberately install historical tags.
+Image: **`seo888/mirrorelf:latest`** (Watchtower updates). Do not pin historical tags.
 
-### Which doc should I read?
+### Pick a path
 
-| You are… | Read |
-|----------|------|
-| **AI Agent** (Cursor / Codex / unattended) | **[README-Agent.md](README-Agent.md) only** (detect env: install Docker if missing; use Nginx if present; else Safeline if present; else install Safeline) |
-| **Human / new server from scratch** | **[README-Person.md](README-Person.md)** (Chinese) |
-| **Docker already installed** | One-liner below |
+| Situation | Do this |
+|-----------|---------|
+| Docker already installed | [One-liner](#one-liner) below |
+| Let an AI install it | Copy the [agent prompt](#ai-agent-prompt) · Agent reads only [README-Agent.md](README-Agent.md) |
+| New server, step by step | [README-Person.md](README-Person.md) (Chinese) |
 
-### Prompt to paste into an AI Agent
+The Agent playbook auto-provisions: install Docker if missing; use Nginx if present; else Safeline if present; else install Safeline. Proxy domain is always `*`.
 
-Replace `<SERVER_IP>`. **Do not paste private keys, passwords, or `.pem` contents into chat.**
+### One-liner
 
-Safer access patterns:
+Requires [Docker](https://docs.docker.com/engine/install/) + **Compose v2**:
 
-| Approach | What you do | Secrets in chat? |
-|----------|-------------|------------------|
-| **SSH Host alias + ssh-agent** | Configure `Host mymirror` in `~/.ssh/config`; load the key into `ssh-agent` / 1Password SSH Agent; tell the agent only `ssh mymirror` | No |
-| **Remote-SSH first** | Connect Cursor/VS Code via Remote-SSH, then run the agent in that remote window | No |
-| **Cloud managed session** | e.g. AWS SSM `start-session` using your local cloud CLI login | No |
-| **Avoid** | Pasting passwords / private key material into the prompt | Yes — don't |
+```bash
+MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
+  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
+```
+
+### AI agent prompt
+
+1. Replace `<SERVER_IP>`  
+2. **Never** paste private keys, passwords, or `.pem` into chat  
+3. Connection = alias or “already remote” only:
+
+   - `Host mymirror` in `~/.ssh/config` + `ssh-agent` → tell the agent `ssh mymirror`
+   - Or open a **Remote-SSH** window, then run the agent there
+   - Or a cloud managed session (e.g. AWS SSM) with instance ID only
 
 ```text
 Follow https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md to install MirrorElf on server <SERVER_IP>, then verify it works end-to-end.
@@ -42,34 +52,27 @@ e.g. use the local SSH alias: ssh mymirror
 (or: this is already a Remote-SSH session; run the playbook in the local shell)
 ```
 
-### One-click install (Docker ready)
-
-Requires [Docker](https://docs.docker.com/engine/install/) and **Docker Compose v2**:
-
-```bash
-MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
-  curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
-```
+Done when `http://127.0.0.1:16888/_/admin/` returns **200**.
 
 ### After install
 
-| Item | URL |
-|------|-----|
+| | |
+|--|--|
 | Site | `http://<host>:16888/` |
 | Admin | `http://<host>:16888/_/admin/` |
-| Default login | `admin` / `admin` |
+| Login | `admin` / `admin` (**change immediately**) |
 
-> **Change the default password in production.**
+Proxy upstream `http://127.0.0.1:16888`, domain **`*`**. Do not expose `16888` publicly.  
+Data / permissions / uninstall → [README-Person.md](README-Person.md)
 
-Reverse proxy upstream: **`http://127.0.0.1:16888`**, domain **`*`** (catch-all). See [README-Person.md](README-Person.md) for ops details.
-
-### Ops cheatsheet
+<details>
+<summary><strong>Ops cheatsheet</strong></summary>
 
 | Variable | Effect |
 |----------|--------|
-| `MIRRORELF_INSTALL_WATCHTOWER=1` | Non-interactive: install Watchtower |
-| `MIRRORELF_INSTALL_WATCHTOWER=0` | Non-interactive: skip |
-| `MIRRORELF_SKIP_WATCHTOWER=1` | Legacy alias to skip |
+| `MIRRORELF_INSTALL_WATCHTOWER=1` | Install Watchtower |
+| `MIRRORELF_INSTALL_WATCHTOWER=0` | Skip |
+| `MIRRORELF_SKIP_WATCHTOWER=1` | Legacy skip |
 
 ```bash
 cd /www/mirrorelf
@@ -77,25 +80,13 @@ docker compose -f compose.hub.yml --env-file env.hub ps
 docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
 ```
 
-Non-interactive uninstall:
-
 ```bash
+# Non-interactive uninstall
 MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_YES=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/uninstall.sh | bash
 ```
 
----
-
-## Contents
-
-- [Install](#install)
-- [Introduction](#introduction)
-- [Four site modes](#four-site-modes)
-- [AI capabilities](#ai-capabilities)
-- [Mirror · SEO · Ops](#mirror--seo--ops)
-- [Admin console](#admin-console)
-- [Tech stack](#tech-stack)
-- [Files in this repo](#files-in-this-repo)
+</details>
 
 ---
 
