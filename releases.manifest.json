@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.60",
+      "date": "2026-12-10",
+      "title": "Postgres 分区剪枝与站点状态筛选",
+      "notes": [
+        "网站列表域名列状态筛选改为「正常 / 异常 / 探测中」；异常=警告失败未知等所有非正常，不含探测中",
+        "Postgres：website 热路径按 root_domain 单分区剪枝；ai_cache_task 增加 status 索引并对账节流；target 列表去掉 website 全分区 JOIN；无 running 战役时跳过重活",
+        "Docker Postgres 保守调参（shared_buffers/work_mem/pg_stat_statements 等）；当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.59",
       "date": "2026-12-10",
       "title": "站点表格筛选与跨页选择、缓存徽章与安装文档",
