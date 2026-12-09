@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.59",
+      "date": "2026-12-10",
+      "title": "站点表格筛选与跨页选择、缓存徽章与安装文档",
+      "notes": [
+        "网站管理：域名列增加站点状态筛选；列筛选悬停展开，筛选控件排在排序箭头后；非删除工具栏操作支持跨页勾选；删除后表头全选状态可控同步",
+        "缓存管理：已失效徽章改用危险色，数量为 0 时隐藏；静态页类型徽章色对齐 page-mode-static；侧栏导航树字形整体右移",
+        "安装文档：探活表述与雷池 XSS「仅观察」说明更新；当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.58",
       "date": "2026-12-09",
       "title": "表格导入 xlsx 空单元格解析修复",
