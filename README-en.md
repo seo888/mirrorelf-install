@@ -23,7 +23,7 @@ Image: **`seo888/mirrorelf:latest`** (Watchtower updates). Do not pin historical
 | Let an AI install it | Copy the [agent prompt](#ai-agent-prompt) · Agent reads only [README-Agent.md](README-Agent.md) |
 | New server, step by step | [README-Person.md](README-Person.md) (Chinese) |
 
-The Agent playbook auto-provisions: install Docker if missing; use Nginx if present; else Safeline if present; else install Safeline. Proxy domain is always `*`.
+The Agent playbook auto-provisions: install Docker if missing; use Nginx if present; else SafeLine if present; else install SafeLine. Proxy domain is always `*`. With SafeLine, set **XSS detection** to **Observe only** (otherwise admin Settings saves get blocked).
 
 ### One-liner
 
@@ -47,21 +47,22 @@ Copy the block below to your agent. Replace `<SERVER_IP>`, and **separately** te
 
 ```text
 Follow https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md strictly:
-install MirrorElf on server <SERVER_IP> and verify the admin UI is reachable.
+install MirrorElf on server <SERVER_IP> and pass the health check
+(local /_/admin/ returns 200).
 ```
 
-Done when `http://127.0.0.1:16888/_/admin/` returns **200**.
+Health check: `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:16888/_/admin/` → **200**.
 
 ### After install
 
 | | |
 |--|--|
-| Site | `http://<host>:16888/` |
-| Admin | `http://<host>:16888/_/admin/` |
+| Local probe | `http://127.0.0.1:16888/_/admin/` |
+| Direct (no proxy) | `http://<host>:16888/_/admin/` |
+| Behind proxy | `http://<host>/_/admin/` (domain `*` → `127.0.0.1:16888`) |
 | Login | `admin` / `admin` (**change immediately**) |
 
-Proxy upstream `http://127.0.0.1:16888`, domain **`*`**. Do not expose `16888` publicly.  
-Data / permissions / uninstall → [README-Person.md](README-Person.md)
+Do not expose `16888` publicly. Data / permissions / uninstall / reverse proxy → [README-Person.md](README-Person.md) (Chinese)
 
 <details>
 <summary><strong>Ops cheatsheet</strong></summary>
@@ -77,6 +78,8 @@ cd /www/mirrorelf
 docker compose -f compose.hub.yml --env-file env.hub ps
 docker compose -f compose.hub.yml --env-file env.hub --profile watchtower logs -f watchtower
 ```
+
+Heal an old compose: re-run `install.sh` with the same env vars.
 
 ```bash
 # Non-interactive uninstall

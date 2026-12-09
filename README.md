@@ -23,7 +23,7 @@
 | 让 AI 代装 | 复制 [安装提示词](#ai-代装提示词) → Agent 只读 [README-Agent.md](README-Agent.md) |
 | 新服务器手搓 | [README-Person.md](README-Person.md) 保姆级教程 |
 
-Agent 会按环境自动处理：缺 Docker 则安装；有 Nginx 用 Nginx；有雷池用雷池；都没有则装雷池。反代域名一律 `*`。
+Agent 会按环境自动处理：缺 Docker 则安装；有 Nginx 用 Nginx；有雷池用雷池；都没有则装雷池。反代域名一律 `*`。走雷池时须把 **XSS 检测**改为**仅观察**（否则后台「设置」保存会被拦）。
 
 ### 一键命令
 
@@ -47,21 +47,21 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
 
 ```text
 请严格按 https://github.com/seo888/mirrorelf-install/blob/main/README-Agent.md
-在服务器 <服务器IP> 上安装 MirrorElf，并验证管理后台可访问（通测通过）。
+在服务器 <服务器IP> 上安装 MirrorElf，并完成探活（本机 /_/admin/ 返回 200）。
 ```
 
-完成标准：本机 `http://127.0.0.1:16888/_/admin/` 返回 **200**。
+探活标准：`curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:16888/_/admin/` → **200**。
 
 ### 装好以后
 
 | | |
 |--|--|
-| 站点 | `http://<服务器IP>:16888/` |
-| 管理后台 | `http://<服务器IP>:16888/_/admin/` |
+| 本机探活 | `http://127.0.0.1:16888/_/admin/` |
+| 直连（未配反代） | `http://<服务器IP>:16888/_/admin/` |
+| 反代后 | `http://<服务器IP>/_/admin/`（域名 `*` → `127.0.0.1:16888`） |
 | 账号 | `admin` / `admin`（**立刻改密**） |
 
-对外反代上游：`http://127.0.0.1:16888`，域名 **`*`**。勿把 `16888` 裸露公网。  
-数据目录 / 权限 / 卸载 → [README-Person.md](README-Person.md)
+勿把 `16888` 裸露公网。数据目录 / 权限 / 卸载 / 反代细节 → [README-Person.md](README-Person.md)
 
 <details>
 <summary><strong>运维速查</strong></summary>

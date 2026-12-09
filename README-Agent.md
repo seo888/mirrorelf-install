@@ -15,7 +15,7 @@
 3. 用户已用 **Remote-SSH** 打开远端工作区——直接在当前 shell 跑剧本；
 4. **云厂商会话**（如 AWS SSM），使用本机已登录的 CLI。
 
-**不要**索要或接收私钥 / `.pem` **文件内容**。可用账密登录服务器。安装并通测成功后，**必须提醒用户立刻修改 MirrorElf 后台默认密码**（`admin` / `admin`）；若会话中使用了系统账密，可一并建议轮换。
+**不要**索要或接收私钥 / `.pem` **文件内容**。可用账密登录服务器。安装并探活成功后，**必须提醒用户立刻修改 MirrorElf 后台默认密码**（`admin` / `admin`）；若会话中使用了系统账密，可一并建议轮换。
 
 未达成文末成功标准前，不得向用户声称「已装好」。
 
@@ -43,7 +43,7 @@
 | Compose v2 | `docker compose version` 成功 |
 | 端口 16888 | `ss -lnt \| grep ':16888'` 或 `lsof -iTCP:16888 -sTCP:LISTEN`（已有 MirrorElf 则走幂等重装/自愈，勿强杀业务数据） |
 | Nginx | `command -v nginx` 或 `systemctl is-active nginx` 为 active，或存在 `/etc/nginx/nginx.conf` |
-| 雷池 Safeline | `docker ps -a --format '{{.Names}}' \| grep -i safeline`，或目录 `/www/safeline` / `/data/safeline` 存在，或本机 **9443** 为雷池管理口 |
+| 雷池 SafeLine | `docker ps -a --format '{{.Names}}' \| grep -i safeline`，或目录 `/www/safeline` / `/data/safeline` 存在，或本机 **9443** 为雷池管理口 |
 | 公网 IP | `curl -4 -fsS --max-time 5 ifconfig.me` 或路由 `src`；亦可用用户给出的服务器 IP |
 
 将探测结果记为变量语义：`HAS_DOCKER` / `HAS_COMPOSE` / `HAS_NGINX` / `HAS_SAFELINE`。
@@ -57,13 +57,14 @@
 | `HAS_DOCKER` 为假 | **安装 Docker + Compose**（官方 `get.docker.com`），再继续 |
 | `HAS_DOCKER` 为真但无 Compose | 补齐 Docker Compose v2 插件后继续 |
 | **`HAS_NGINX` 为真** | MirrorElf 装好后用 **Nginx** 配 catch-all 反代（域名等效 `*` / `server_name _`）。**不要**再装雷池 |
-| Nginx 无、**`HAS_SAFELINE` 为真** | MirrorElf 装好后在雷池添加防护应用：**域名只能 `*`**，上游 `http://127.0.0.1:16888` |
-| **Nginx 与雷池都没有** | MirrorElf 装好后 **安装雷池 Safeline**，再添加应用：**域名 `*`**，上游 `http://127.0.0.1:16888` |
+| Nginx 无、**`HAS_SAFELINE` 为真** | MirrorElf 装好后在雷池添加防护应用：**域名只能 `*`**，上游 `http://127.0.0.1:16888`；**XSS 检测 → 仅观察** |
+| **Nginx 与雷池都没有** | MirrorElf 装好后 **安装雷池 SafeLine**，再添加应用：**域名 `*`**，上游 `http://127.0.0.1:16888`；**XSS 检测 → 仅观察** |
 
 说明：
 
 - 反代域名规则与人工文档一致：**只能是全域名 `*`**（Nginx 用 `server_name _;` + `default_server`；面板/雷池域名填 `*`），禁止只绑单个业务域名。
 - Nginx 与雷池**不要双开争抢同一公网 80/443** 再双层反代；本剧本只启用决策表命中的那一条。
+- 走雷池时 **XSS 检测必须「仅观察」**：后台「设置」等保存体含 HTML/脚本片段，默认拦截会 **403**。
 - kejilion / 1Panel **不是**本剧本必装项；仅当用户明确要求或雷池安装文档依赖时再处理。
 
 ---
@@ -213,10 +214,12 @@ install_or_ensure_safeline() {
 
 configure_safeline_app() {
   echo "雷池应用要求：域名只能填 * ，上游 http://127.0.0.1:16888 ，备注 MirrorElf"
-  echo "XSS 等规则可先「仅观察」。管理口通常为 https://<公网IP>:9443"
-  # 若本机已有可用的雷池 API / CLI，Agent 应自动创建域名=* 的应用；否则明确列出用户需在面板点选的字段并继续本机探活
+  echo "攻击防护 → XSS 检测：必须先改为「仅观察」（见下文要点）"
+  echo "管理口通常为 https://<公网IP>:9443"
+  # 若本机已有可用的雷池 API / CLI，Agent 应自动创建域名=* 的应用，并把 XSS 检测改为仅观察；
+  # 否则明确列出用户需在面板点选的字段并继续本机探活
   if docker ps --format '{{.Names}}' 2>/dev/null | grep -qi safeline; then
-    echo "已检测到雷池容器；请用管理 API 或面板确保存在域名=* → 127.0.0.1:16888 的应用"
+    echo "已检测到雷池容器；请用管理 API 或面板确保存在域名=* → 127.0.0.1:16888 的应用，并将 XSS 检测设为仅观察"
   fi
 }
 
@@ -248,9 +251,17 @@ echo "  默认账号: admin / admin （生产环境必须改密）"
 
 ### 雷池已存在或新装时的要点
 
-- **域名字段只能填 `*`**，上游 **`http://127.0.0.1:16888`**。
-- 不要再额外装一套 Nginx 去抢 80/443（除非用户明确要求雷池前置/后置的固定架构）。
-- 安装脚本若必须交互：完成 MirrorElf 探活后，向用户给出雷池管理 URL，并说明待创建的应用字段；**不得**因此跳过 MirrorElf 本身的成功校验。
+| 项 | 要求 |
+|----|------|
+| 域名 | 只能填 **`*`** |
+| 上游 | **`http://127.0.0.1:16888`** |
+| XSS | 防护应用 → **攻击防护** → **XSS 检测** → **仅观察**（必做） |
+| 管理口 | 通常 `https://<公网IP>:9443` |
+
+原因：MirrorElf 后台「设置」等保存请求常含 HTML/脚本片段；XSS 保持拦截时会 **403**，表现为保存失败。能调管理 API 就自动改；否则写入交付待办。其它攻击规则可后收紧，但交付前 XSS 不要留在「拦截」。
+
+- 不要再额外装一套 Nginx 去抢 80/443（除非用户明确要求雷池前置/后置架构）。
+- 雷池安装若必须交互：先完成 MirrorElf 本机探活（16888 → 200），再交付 9443 URL 与待办字段（域名 `*`、上游、XSS→仅观察）；**不得**因此跳过 MirrorElf 成功校验。
 
 ---
 
@@ -259,12 +270,12 @@ echo "  默认账号: admin / admin （生产环境必须改密）"
 在 `$MIRRORELF_INSTALL_DIR`（默认 `/www/mirrorelf`）下：
 
 1. `docker compose -f compose.hub.yml --env-file env.hub ps` 中 **`app` / `postgres` 为 running（或 healthy）**；若装了 Watchtower，对应容器亦应运行。
-2. `curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:16888/_/admin/` → **`200`**。
+2. **探活**：`curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:16888/_/admin/` → **`200`**。（根路径 `/` 可能非 200，以 `/_/admin/` 为准。）
 3. 存在 `compose.hub.yml`、`env.hub`，以及 `config/` `data/` `website/` `pgdata/` 等；`data/.mirrorelf_install_schema` 已写入。
 4. 反代：
    - 走 Nginx：`nginx -t` 通过，且 catch-all 指到 `127.0.0.1:16888`；
-   - 走雷池：已存在或已安装雷池，并已配置（或已明确交付）**域名 `*` → `http://127.0.0.1:16888`**。
-5. 向用户回报：安装目录、本机与公网访问 URL、反代策略（nginx / safeline）、默认账号，并**提醒立即改密**。
+   - 走雷池：已配置（或已明确交付）**域名 `*` → `http://127.0.0.1:16888`**，且 **XSS → 仅观察**（或已明确交付该待办）。
+5. 向用户回报：安装目录、本机探活 URL、公网入口、反代策略（nginx / safeline）、默认账号，**提醒立即改密**；走雷池时确认 XSS 仅观察。
 
 ---
 
@@ -279,7 +290,8 @@ echo "  默认账号: admin / admin （生产环境必须改密）"
 | 拉镜像失败 | 检查出站/代理；稍后 `… pull && … up -d`（仍用 `:latest`） |
 | 宿主机 5432 冲突 | 确认 `env.hub` 含 `MIRRORELF_PG_HOST_PORT=15432`（脚本通常会自动写），再 `up -d` |
 | Nginx `nginx -t` 失败 | 检查是否多个 `default_server` 冲突；修好后再 reload |
-| 雷池安装卡住 / 需交互 | 保留 MirrorElf 运行；向用户交付 9443 管理地址与「域名 `*` + 上游 16888」待办 |
+| 雷池安装卡住 / 需交互 | 保留 MirrorElf 运行；交付 9443 管理地址与「域名 `*` + 上游 16888 + XSS 仅观察」待办 |
+| 反代后后台能开、设置保存 403 | 雷池 XSS 仍在拦截 → 改为**仅观察**后重试 |
 
 uid 非 10001 时：
 
@@ -295,6 +307,7 @@ run chown -R "${uid}:${uid}" "$MIRRORELF_INSTALL_DIR"/{config,log,data,doc,templ
 - **不要**设置或建议 `MIRRORELF_IMAGE=seo888/mirrorelf:x.y.z` 去装旧版。
 - **不要**在已有 Nginx 时再装雷池抢端口；**不要**在已有雷池且无 Nginx 时又去装一套抢 80 的 Nginx（除非用户另有架构要求）。
 - **不要**把反代域名写成单个业务域名；**必须是 `*` / catch-all**。
+- **不要**在走雷池时把 XSS 留在「拦截」就声称交付完成。
 - **不要**交互卸载；用户明确要求卸载时：
 
 ```bash

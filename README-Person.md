@@ -59,6 +59,12 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 \
   curl -fsSL https://raw.githubusercontent.com/seo888/mirrorelf-install/main/install.sh | bash
 ```
 
+本机探活（应返回 **200**）：
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:16888/_/admin/
+```
+
 ### 5. 对外反代（可选）：Nginx 或 雷池，二选一
 
 MirrorElf 本身监听本机 **`16888`**（host 网络）。公网访问时请反代到 **`http://127.0.0.1:16888`**，**不要**在无访问控制时把 `16888` 裸露公网。
@@ -116,13 +122,13 @@ nginx -t && systemctl reload nginx
 
 #### 方案 B：雷池 WAF（可选，交互）
 
-需要 WAF / 攻击防护时再装。`k` → **11. 面板工具 ▶** → **19. 雷池 WAF 防火墙面板**
+需要 WAF / 攻击防护时再装。`k` → **11. 面板工具 ▶** → **19. 雷池 WAF 防火墙面板**（或官方安装脚本）。
 
 | 事项 | 说明 |
 |------|------|
 | 安装路径 | 建议 `/www/safeline` |
-| XSS 检测 | 攻击防护中可先改为**仅观察** |
 | 管理地址 | `https://<你的主 IP>:9443`（安装后重置密码） |
+| XSS 检测 | **必改**：防护应用 → **攻击防护** → **XSS 检测** → **仅观察**。MirrorElf 后台「设置」等保存请求常含 HTML/脚本片段，默认拦截会 **403**，表现为保存失败 |
 
 **添加防护应用（域名必须为 `*`）：**
 
@@ -132,6 +138,8 @@ nginx -t && systemctl reload nginx
 | 端口 | 按面板提示（常删默认 443 后自填） |
 | 上游服务器 | `http://127.0.0.1:16888` |
 | 备注 | MirrorElf |
+
+应用建好后立刻改 XSS 为仅观察，再测：`http://<你的主 IP>/_/admin/` 应能打开；进后台改设置应能保存。
 
 雷池升级：
 
@@ -144,7 +152,7 @@ bash -c "$(curl -fsSLk https://waf-ce.chaitin.cn/release/latest/manager.sh)"
 ### 6. 登录后台
 
 - 未配反代：`http://<你的主 IP>:16888/_/admin/`
-- 已配 Nginx / 雷池：用你绑定的公网域名访问 `/_/admin/`
+- 已配 Nginx / 雷池：`http://<你的主 IP>/_/admin/`（或任意解析到本机的域名）
 
 | | |
 |---|---|
@@ -271,6 +279,8 @@ MIRRORELF_INSTALL_DIR=/www/mirrorelf MIRRORELF_INSTALL_WATCHTOWER=1 bash install
 
 | 项目 | 地址 |
 |------|------|
-| 站点 | `http://<服务器IP>:16888/` |
-| 管理后台 | `http://<服务器IP>:16888/_/admin/` |
+| 本机探活 | `http://127.0.0.1:16888/_/admin/`（应 **200**） |
+| 直连后台 | `http://<服务器IP>:16888/_/admin/` |
 | 默认账号 | `admin` / `admin`（请尽快修改） |
+
+对外暴露请按上文配置 Nginx 或雷池（域名 `*`），不要裸开 `16888`。
