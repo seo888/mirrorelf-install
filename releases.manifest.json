@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.64",
+      "date": "2026-12-11",
+      "title": "目标预览 Host 放行与节点导入导出",
+      "notes": [
+        "镜像目标预览：「目标站.后台根域名」在目标站已配置时放行，不再 444；按访问建站语言合成镜像配置，便于快速测镜像",
+        "管理节点：提示行右侧增加导入/导出，JSON 快速迁移已登记远程节点（含地址与令牌）",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.63",
       "date": "2026-12-11",
       "title": "镜像目标新建预览与目标库比对打磨",
