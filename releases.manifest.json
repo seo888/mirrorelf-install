@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.61",
+      "date": "2026-12-10",
+      "title": "建站目标站比对与顶栏 Tab 置顶动画",
+      "notes": [
+        "建站目标站比对：视口懒探测标题、行选中/全选/复制、删除选中与仅留选中只改编辑器不落盘；探测状态列筛选；域名可点开；隐藏标题时停止探测",
+        "镜像目标表：隐藏标题同步停探测并隐藏徽章；探测徽章样式对齐网站列表；域名单元格对齐 tgt-domcell；表头增加探测状态筛选",
+        "顶栏工具条：选中 Tab 自动移到首位并带 FLIP 过程动画；各 Tab 保持自身图标；词库比对「仅留未建站」改为只写编辑器，还原按钮移到路径选择器后",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.60",
       "date": "2026-12-10",
       "title": "Postgres 分区剪枝与站点状态筛选",
