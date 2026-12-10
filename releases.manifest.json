@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.62",
+      "date": "2026-12-11",
+      "title": "镜像目标引用筛选排序与空占位隐藏",
+      "notes": [
+        "镜像目标：引用站点列增加有/无引用筛选与按引用数排序，排序按钮样式对齐站点列表域名列",
+        "镜像目标：隐藏 target_domain 空串外键占位行（zh | —），删除接口跳过该占位；列表不再出现不可删空域名",
+        "侧栏「网站缓存」更名为「镜像缓存」",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.61",
       "date": "2026-12-11",
       "title": "建站目标站比对与仪表盘渐进加载",
