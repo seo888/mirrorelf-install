@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.63",
+      "date": "2026-12-11",
+      "title": "镜像目标新建预览与目标库比对打磨",
+      "notes": [
+        "镜像目标：新增「新建目标站」；弹窗语言/域名布局对齐建站表单，支持随机池抽取与目标站探测徽章",
+        "镜像目标展开头：域名与探测标题顺序调整；有后台根域名时链接为「目标站.后台根域名」便于快速测镜像；无后台域名时显示说明问号",
+        "镜像目标：缓存列可排序；引用列空白处点击可展开；工具栏「建站目标库比对」文案与弹窗还原按钮贴路径选择器",
+        "文件编辑器「恢复已保存」图标与弹窗撤销按钮统一；当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.62",
       "date": "2026-12-11",
       "title": "镜像目标引用筛选排序与空占位隐藏",
