@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.65",
+      "date": "2026-12-12",
+      "title": "站点行内缓存与孤儿分区清理",
+      "notes": [
+        "网站管理：移除侧栏「镜像缓存」入口；旧深链回落到站点列表，缓存在站点行展开查看",
+        "启动时自动 DROP 无主 website_cache 分区（域名不在 website / 附属域名表）",
+        "站点行展开缓存：贴齐 sticky 表头；内嵌分页「每页条数」下拉不再带动工具条左右抖动",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.64",
       "date": "2026-12-11",
       "title": "目标预览 Host 放行与节点导入导出",
