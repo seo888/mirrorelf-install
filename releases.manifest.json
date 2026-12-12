@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.69",
+      "date": "2026-12-13",
+      "title": "主机菜单节点指标检测",
+      "notes": [
+        "主机切换菜单加宽；「检测节点」拉取 /_api_/status，在每台主机旁展示 CPU/内存/根盘/数据盘摘要芯片",
+        "指标芯片支持悬停详情；离线或未授权显示占位横杠，不影响仪表盘侧栏",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.68",
       "date": "2026-12-13",
       "title": "目标缓存主键自愈与路径列自适应",
