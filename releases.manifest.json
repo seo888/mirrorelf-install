@@ -3,6 +3,18 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.67",
+      "date": "2026-12-12",
+      "title": "站点缓存路径跳转与标题域名",
+      "notes": [
+        "网站缓存路径跳转：展开本行目标缓存（与缓存徽章相同）并按该路径过滤",
+        "缓存列表默认按路径由短到长排序，首页排在前面",
+        "SEO「标题替换为域名」仅作用于首页；conf 标题为空的站点状态改为警告叹号",
+        "站点列表域名列按内容收缩并设上限，长标题在列宽内换行并撑满单元格",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.66",
       "date": "2026-12-12",
       "title": "服务器标识与蜘蛛仅吃已译缓存",
