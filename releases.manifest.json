@@ -3,6 +3,18 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.70",
+      "date": "2026-12-13",
+      "title": "缓存语言 und 自愈与更新提示跟 latest",
+      "notes": [
+        "target_cache / 404：启动自愈 und→target.lang（空则 zh），冲突合并；写入与回收站/备份恢复不再默认落 und",
+        "缓存语言列：und/空不再误标「译」；无翻译镜像源缓存对齐目标站语言",
+        "零 DDL 性能：website root_domain 分区裁剪、TTL 按 (path,lang) 过期、SEO ranking_count DISTINCT ON、ai_cache 状态计数 2s 进程内缓存",
+        "管理端「有新版本」改为只认 Docker Hub :latest 同 digest 的 semver；未晋升的更高版本号不提示",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.69",
       "date": "2026-12-13",
       "title": "主机菜单节点指标检测",
