@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.68",
+      "date": "2026-12-13",
+      "title": "目标缓存主键自愈与路径列自适应",
+      "notes": [
+        "修复 target_cache / target_cache_404 扩 lang 主键时「先 DROP 再 ADD」超时导致无主键：启动后后台 timeout=0 去重并重建 PRIMARY KEY (target_domain, path, lang)",
+        "init 不再在启动路径里拆掉旧主键，避免生产大表 statement_timeout 后裸奔",
+        "网站缓存路径列按内容自适应宽度（取消 22rem/32rem 封顶）",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.67",
       "date": "2026-12-12",
       "title": "站点缓存路径跳转与标题域名",
