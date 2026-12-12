@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.66",
+      "date": "2026-12-12",
+      "title": "服务器标识与蜘蛛仅吃已译缓存",
+      "notes": [
+        "网站信息：新增「服务器标识」；填写后仅对访客 HTML 顶部插入 <!-- 标识 by MirrorElf -->（跳过蜘蛛，范围同全局代码·仅访客）",
+        "设置页布局：程序名称|服务器标识、后台域名|数据库信息同行；标签旁增加用途说明问号",
+        "翻译站：蜘蛛 UA 仅返回已译 to_lang 缓存，未译直接 404（不挂客户端译壳、不回源）；普通用户逻辑不变",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.65",
       "date": "2026-12-12",
       "title": "站点行内缓存与孤儿分区清理",
