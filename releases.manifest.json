@@ -3,6 +3,15 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.78",
+      "date": "2026-12-15",
+      "title": "目标站缓存 HTML/静态体积抽样估算",
+      "notes": [
+        "目标站缓存「HTML」与「回源静态」体积改为 TABLESAMPLE 估比例，避免热库 path LIKE 全表 COUNT 超时后各半摊成相同 GB",
+        "继承 0.12.77：单页 HTML 按域名分区计数；备份范围旁刷新图标"
+      ]
+    },
+    {
       "version": "0.12.77",
       "date": "2026-12-14",
       "title": "备份单页体积按域名分区计数",
