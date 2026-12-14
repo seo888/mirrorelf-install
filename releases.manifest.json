@@ -3,6 +3,80 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.77",
+      "date": "2026-12-14",
+      "title": "备份单页体积按域名分区计数",
+      "notes": [
+        "「单页 HTML」体积改为只在 page_mode=single 的域名分区上 COUNT，热库不再因全表扫 page_type 超时而一直显示 0 B",
+        "备份范围标题旁增加刷新图标，可手动重新拉取体积估算",
+        "static_cache / manual 仍按 page_type 短超时计数；其余计入缓存&映射"
+      ]
+    },
+    {
+      "version": "0.12.76",
+      "date": "2026-12-14",
+      "title": "备份单页 HTML 体积单独估算",
+      "notes": [
+        "备份页「单页 HTML / 静态 / 目录」体积改为对 page_type 做索引友好计数，不再依赖全表 GROUP BY；热库超时后不再把全部体积堆到「缓存&映射」导致单页显示 0 B",
+        "备份范围体积继续用 reltuples / 表体积占比估算，避免 content_chunks 全表扫描",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
+      "version": "0.12.75",
+      "date": "2026-12-14",
+      "title": "备份页体积统计加速",
+      "notes": [
+        "备份范围体积改为 reltuples / 表体积占比估算，不再全表 COUNT 与 content_chunks 扫描，热库不再拖死备份页",
+        "站点类型计数与体积统计并行；page_type 分项短超时失败时仍返回站点类型与总体积兜底",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
+      "version": "0.12.74",
+      "date": "2026-12-14",
+      "title": "备份偏好与 Telegram 发送加固",
+      "notes": [
+        "配置页支持手动「发送备份文件」，进度与日报发送同款；定时备份说明精简",
+        "Telegram 备份文件名带程序名（下划线安全名）；本机下载仍用【程序名】时间戳",
+        "备份页范围/站点类型写入 config 并可脏态保存；侧栏取消悬停展开",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
+      "version": "0.12.73",
+      "date": "2026-12-13",
+      "title": "热站清缓存 DETACH 防锁超时",
+      "notes": [
+        "目标站/网站缓存永久清空改为 DETACH PARTITION CONCURRENTLY 后再 DROP，热读下不再被 10s lock_timeout 打成 500",
+        "仅脱钩失败或有残留行时才 DELETE 兜底；本机持锁压测验证直接 DROP 超时、新路径可清净",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
+      "version": "0.12.72",
+      "date": "2026-12-13",
+      "title": "版本日志显示 Hub latest / beta 标签",
+      "notes": [
+        "版本日志按 Docker Hub 实际 digest 标注 latest / beta；同一版本同时指向两者时只显示 latest",
+        "一次拉取 Hub 标签列表解析 :latest 与 :beta 对应 semver，减少重复请求",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
+      "version": "0.12.71",
+      "date": "2026-12-13",
+      "title": "und 自愈加固与主机菜单体验",
+      "notes": [
+        "und 自愈改为启动后后台执行，不再被 created_at/meta ALTER 锁超时整段跳过；target.lang=und 也按空→zh",
+        "自愈 rename 带 NOT EXISTS 防主键冲突整段回滚，冲突 und 再删一轮；大表可在热流量下完成",
+        "管理端主机列表 localStorage 配额满时清可再生缓存再写，避免切换主机抛 QuotaExceededError",
+        "目标站探测历史样本上限下调并按域名淘汰，降低撑爆配额风险",
+        "主机菜单延迟按与网站列表相同阈值上色（<1.5s 绿 / <2.5s 黄 / 更慢橙）",
+        "当前提示词 DIY 全部模板 include_str 打进二进制预设，与 prompt/、admin-ui/prompt 同步"
+      ]
+    },
+    {
       "version": "0.12.70",
       "date": "2026-12-13",
       "title": "缓存语言 und 自愈与更新提示跟 latest",
