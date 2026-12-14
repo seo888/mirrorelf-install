@@ -3,6 +3,16 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.79",
+      "date": "2026-12-15",
+      "title": "静态站备份拆分首页与内页",
+      "notes": [
+        "静态站文件「HTML+CSS」拆成「首页 HTML+CSS」（根 index + CSS/JS 等）与「内页 HTML」；图片资源不变",
+        "旧 scope website_static_html_css / 已保存偏好仍兼容展开为首页+内页",
+        "继承 0.12.78：目标站缓存 HTML/静态抽样估算"
+      ]
+    },
+    {
       "version": "0.12.78",
       "date": "2026-12-15",
       "title": "目标站缓存 HTML/静态体积抽样估算",
