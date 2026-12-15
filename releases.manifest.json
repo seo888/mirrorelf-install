@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.83",
+      "date": "2026-12-15",
+      "title": "友链年龄分阶段上限与主站筛选体验",
+      "notes": [
+        "友链链轮：链出/被链按建站年龄分阶段硬上限——未满 7 天 ≤2、7～14 天 ≤5、14～30 天 ≤10、满 30 天 ≤15（宜 8～15）；分析提示词、优化 skill、定时策略与策略弹窗同步",
+        "主站列表：模式计数随「主域/www」筛选；类型筛选挪到模式分段后；「更新」改「定时发文」；行间距微调",
+        "提示词 DIY 侧栏全部 prompt/* 模板继续随版本强制嵌入预设",
+        "继承 0.12.82：非法回源 host 拦截与站点日志空态优化"
+      ]
+    },
+    {
       "version": "0.12.82",
       "date": "2026-12-15",
       "title": "非法回源 host 拦截与站点日志空态优化",
