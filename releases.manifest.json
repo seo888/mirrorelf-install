@@ -3,6 +3,18 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.86",
+      "date": "2026-12-16",
+      "title": "大库启动不阻塞监听",
+      "notes": [
+        "启动：idx_website_cache_sitemap_path 改为后台按分区 CONCURRENTLY 补齐，不再串行扫全部分区；列已存在则跳过 ALTER，避免热表锁超时拖死 bind",
+        "自动清理：第一轮孤儿 chunk 全表扫推迟 15 分钟，避免进程被杀后 SQL 仍占锁导致重启循环",
+        "Docker HEALTHCHECK start-period 调整为 180 秒",
+        "提示词 DIY 侧栏全部 prompt/* 模板继续随版本强制嵌入预设",
+        "继承 0.12.85：本机探活放行 admin_domain"
+      ]
+    },
+    {
       "version": "0.12.85",
       "date": "2026-12-16",
       "title": "本机探活放行 admin_domain",
