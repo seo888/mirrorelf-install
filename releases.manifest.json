@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.87",
+      "date": "2026-12-17",
+      "title": "自定义栏目父/子分组与 iframe 铺满",
+      "notes": [
+        "自定义栏目支持父栏目/子栏目：有子项时父栏目只作分组名称，不能填网址；侧栏「设置」上方可展开，点父栏目只切换展开/收起（手风琴）",
+        "子栏目显示 iframe / 跳转图标；iframe 铺满内容区并隐藏顶栏；同组多个 iframe 切换会重挂页面",
+        "提示词 DIY 侧栏全部 prompt/* 模板继续随版本强制嵌入预设",
+        "继承 0.12.86：大库启动不阻塞监听"
+      ]
+    },
+    {
       "version": "0.12.86",
       "date": "2026-12-16",
       "title": "大库启动不阻塞监听",
