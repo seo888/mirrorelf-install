@@ -3,6 +3,17 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.88",
+      "date": "2026-12-18",
+      "title": "图列 mShots 与蜘蛛去广告",
+      "notes": [
+        "网站列表新增「图列」：WordPress.com mShots 截图网格，域名在上、标题在下，沿用简洁视图样式；悬停域名文字弹出网页预览（仅文字区域）",
+        "仅用 wp.com mShots；UA 含 WP.com mShots 判为 MshotsSpider，不注入广告、不广告跳转，且始终放行以便截图",
+        "提示词 DIY 侧栏全部 prompt/* 模板继续随版本强制嵌入预设",
+        "继承 0.12.87：自定义栏目父/子分组与 iframe 铺满"
+      ]
+    },
+    {
       "version": "0.12.87",
       "date": "2026-12-17",
       "title": "自定义栏目父/子分组与 iframe 铺满",
