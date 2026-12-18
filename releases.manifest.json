@@ -3,6 +3,18 @@
   "remote_manifest_url": "https://raw.githubusercontent.com/seo888/mirrorelf-install/main/releases.manifest.json",
   "releases": [
     {
+      "version": "0.12.89",
+      "date": "2026-12-18",
+      "title": "镜像目标图列与 thum.io 截图",
+      "notes": [
+        "镜像目标新增「图列 / 详情」：放在刷新按钮前；详情为原表格；图列复用截图卡片（勾选、语言码+域名、探测延迟、标题）",
+        "目标站截图优先 thum.io，失败/占位再回落 wp.com mShots；站点列表图列仍只用 mShots",
+        "图列域名样式与详情表一致（语言码、等宽域名、探测点与 ms）",
+        "提示词 DIY 侧栏全部 prompt/* 模板继续随版本强制嵌入预设",
+        "继承 0.12.88：图列 mShots 与蜘蛛去广告"
+      ]
+    },
+    {
       "version": "0.12.88",
       "date": "2026-12-18",
       "title": "图列 mShots 与蜘蛛去广告",
